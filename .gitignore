@@ -1,0 +1,18 @@
+# Data pribadi & backup — jangan pernah commit
+*.json.bak
+backup-*.json
+*.kmz
+*.kml
+data/
+dokumen/
+*.pdf
+*.jpg
+*.png
+
+# Sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+.env

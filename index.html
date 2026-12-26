@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI PERETAS — Sistem Pemetaan Surat Tanah Secara Elektronik</title>
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SI PERETAS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--acc:#2563eb;--acc2:#1d4ed8;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:'Poppins',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+/* Sidebar biru gradasi */
+aside{width:288px;flex:0 0 288px;background:linear-gradient(180deg,#1e3a8a,#1e40af 55%,#1e3a8a);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;box-shadow:0 25px 50px rgba(15,23,42,.25);z-index:40}
+.brand{padding:24px;border-bottom:1px solid rgba(255,255,255,.15);display:flex;gap:12px;align-items:center}
+.brand .logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 10px 25px rgba(37,99,235,.4)}
+.brand h1{font-size:17px;margin:0;font-weight:700;line-height:1.2}.brand small{opacity:.75;font-size:11px}
+nav{padding:24px 12px 0;flex:1;overflow-y:auto}
+nav button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;border-left:4px solid transparent;color:#fff;font-family:inherit;font-size:14px;font-weight:500;padding:12px 16px;margin-bottom:4px;border-radius:12px;cursor:pointer;text-align:left;transition:all .2s}
+nav button i{width:20px;text-align:center}
+nav button:hover,nav button.on{background:rgba(255,255,255,.15);border-left-color:#fff;color:#fff}
+.side-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.15);font-size:12px}
+.side-foot select{margin-top:6px}
+.wrap{flex:1;min-width:0;display:flex;flex-direction:column}
+header{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding:16px 32px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header h2{margin:0;font-size:20px;font-weight:700}header small{color:var(--mut)}
+main{padding:32px;max-width:none;width:100%;margin:0 auto}
+.fade-in{animation:fadeIn .5s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:16px;padding:24px;margin-bottom:24px;box-shadow:0 1px 3px rgba(15,23,42,.05);border:1px solid #f1f5f9}
+.card h3{margin:0 0 14px;font-size:16px;font-weight:600}
+#map{height:55vh;min-height:340px;border-radius:16px;z-index:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:14px;transition:all .25s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{color:#64748b;text-align:left;padding:0 12px 12px;font-weight:500;font-size:12px;border-bottom:1px solid #f1f5f9}
+
+td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+tr{transition:background .2s}tbody tr:hover,tr:hover{background:#eff6ff}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;background:#dbeafe;color:#1e40af;font-size:12px;font-weight:600}
+.badge.ok{background:#d1fae5;color:#065f46}.badge.draft{background:#fef3c7;color:#92400e}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mut{color:var(--mut);font-size:13px}
+.hide{display:none!important}.warn{background:#fffbeb;border:1px solid #fde68a}
+button.act,.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:10px;padding:9px 14px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;transition:all .25s}
+button.act:hover,.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#1e40af);transform:translateY(-2px);box-shadow:0 10px 24px rgba(37,99,235,.3)}
+#status-jaringan{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:#9e9e9e;display:inline-block}
+.dot.on{background:#10b981}.dot.off{background:#f59e0b}
+#btn-install{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;border-radius:10px;padding:8px 13px;cursor:pointer;font-family:inherit;font-weight:600}
+/* Dashboard */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:32px}@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.stats{grid-template-columns:1fr}}
+.stat-card{position:relative;overflow:hidden;border-radius:16px;padding:24px;color:#fff;transition:all .3s}
+.stat-card:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(37,99,235,.25)}
+.stat-card::before{content:'';position:absolute;top:-50%;right:-15%;width:150px;height:150px;background:rgba(255,255,255,.12);border-radius:50%}
+.stat-card .top{display:flex;justify-content:space-between;align-items:flex-start}.stat-card .ic{width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}.stat-card .num{font-size:30px;font-weight:700;line-height:1.2;margin-top:4px}
+.stat-card .lbl{font-size:14px;opacity:.85}.stat-card .sub{font-size:12px;opacity:.85;margin-top:16px}
+.g-blue{background:linear-gradient(135deg,#2563eb,#1e40af)}.g-green{background:linear-gradient(135deg,#10b981,#047857)}
+.g-amber{background:linear-gradient(135deg,#f59e0b,#b45309)}.g-rose{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:900px){.charts{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.bar-track{background:#e2e8f0;border-radius:99px;height:14px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#1d4ed8);transition:width .6s ease}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-box{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+/* Layar login */
+#login-overlay{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 50%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px}
+.login-card{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-radius:24px;max-width:448px;width:100%;padding:40px;box-shadow:0 30px 70px rgba(15,23,42,.4);text-align:center}
+.login-card .logo{width:80px;height:80px;margin:0 auto 16px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#1e40af);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 14px 30px rgba(37,99,235,.4)}
+.login-card h1{margin:0;font-size:24px;font-weight:800;letter-spacing:.5px}
+.login-card p{color:var(--mut);font-size:13px;margin:6px 0 20px}
+.login-card label{text-align:left}
+.login-card .btn-primary{width:100%;padding:13px;font-size:15px;margin-top:16px}
+.login-link{background:none;border:none;color:#2563eb;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:14px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#3b82f6;border-radius:3px}
+@media(max-width:820px){
+  aside{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;flex-direction:row;align-items:stretch}
+  .brand,.side-foot{display:none}
+  nav{display:flex;padding:0;overflow-x:auto}
+  nav button{flex-direction:column;gap:3px;padding:9px 6px;font-size:10px;border-left:none;border-top:3px solid transparent;min-width:64px;text-align:center}
+  nav button:hover,nav button.on{border-top-color:#fff}
+  main{padding:16px 14px 96px}header{padding:13px 16px}header h2{font-size:17px}
+  table{font-size:12.5px}th,td{padding:8px}
+}
+@media print{aside,header,.noprint{display:none}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand"><div class="logo" style="background:rgba(255,255,255,.2);box-shadow:none">🗺️</div>
+    <div><h1>SI PERETAS</h1><small>Sistem Pemetaan Surat Tanah Secara Elektronik</small></div></div>
+  <nav id="tabs"></nav>
+  <div class="side-foot">
+    <label style="color:#dbeafe;margin:0">Mode akses</label>
+    <select id="mode"><option value="pengelola">Pengelola</option><option value="publik">Publik</option></select>
+    <div id="auth-aksi" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</aside>
+<div class="wrap">
+<header>
+  <div><h2 id="judul-halaman">Dashboard</h2><small>Bidang tanah, penjual–pembeli, alas hak, transaksi &amp; arsip</small></div>
+  <div id="status-jaringan" aria-live="polite"><span style="display:flex;align-items:center;gap:8px;background:#eff6ff;padding:8px 16px;border-radius:99px;color:#1e40af;font-weight:500">📅 <span id="tgl-hari-ini"></span></span>
+    <span><span id="dot-jaringan" class="dot"></span> <b id="teks-jaringan">Memeriksa…</b></span>
+    <span id="teks-sinkron" class="mut"></span>
+    <button id="btn-install" class="hide" type="button">⬇ Install App</button>
+    <select id="mode-mobile" style="width:auto;padding:7px 10px" aria-label="Mode akses"><option value="pengelola">Pengelola</option><option value="publik">Publik</option></select>
+  </div>
+</header>
+<main>
+  <section id="tab-dashboard" class="tab fade-in"></section>
+  <section id="tab-peta" class="tab hide">
+    <div class="card"><div id="map"></div>
+      <div class="row noprint" style="margin-top:10px">
+        <label style="margin:0">Impor KMZ/KML/GeoJSON <input type="file" id="imp" accept=".kmz,.kml,.geojson,.json" style="width:auto"></label>
+        <button class="act" onclick="ekspor('kmz')">Ekspor KMZ</button>
+        <button class="act" onclick="ekspor('kml')">Ekspor KML</button>
+        <button class="act" onclick="ekspor('geojson')">Ekspor GeoJSON</button>
+      </div>
+      <p class="mut">Klik bidang di peta untuk info. Ekspor mode publik tidak memuat NIK, telepon, harga, atau nomor alas hak.</p>
+    </div>
+  </section>
+  <section id="tab-bidang" class="tab hide"></section>
+  <section id="tab-pihak" class="tab hide"></section>
+  <section id="tab-transaksi" class="tab hide"></section>
+  <section id="tab-arsip" class="tab hide"></section>
+  <section id="tab-riwayat" class="tab hide"></section>
+</main>
+</div>
+</div>
+
+<div id="login-overlay" class="hide">
+  <form class="login-card fade-in" id="f-login">
+    <div class="logo">🗺️</div>
+    <h1>SI PERETAS</h1>
+    <p id="login-sub">Sistem Pemetaan Surat Tanah Secara Elektronik</p>
+    <label>Username</label>
+    <input name="username" autocomplete="username" required placeholder="Username pengelola">
+    <label>Password</label>
+    <input name="password" type="password" autocomplete="current-password" required placeholder="Password">
+    <div id="login-confirm-wrap" class="hide">
+      <label>Ulangi password</label>
+      <input name="password2" type="password" autocomplete="new-password" placeholder="Ulangi password baru">
+    </div>
+    <button class="btn-primary" type="submit" id="btn-login">Masuk Sistem</button>
+    <br><button class="login-link" type="button" id="btn-login-publik">Lihat sebagai publik tanpa login</button>
+    <p style="margin:14px 0 0;font-size:11px">Login lokal perangkat ini — bukan akun server.</p>
+  </form>
+</div>
+<div id="modal" class="modal-overlay hide"><div class="modal-box"><div class="row" style="justify-content:space-between"><h3 id="modal-judul" style="margin:0"></h3><button class="act" onclick="tutupModal()">✕ Tutup</button></div><div id="modal-isi" style="margin-top:12px"></div></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const KEY='aplikasi-pertanahan-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"bidang":[],"pihak":[],"transaksi":[],"arsip":[],"audit":[],"outbox":[]}');
+['bidang','pihak','transaksi','arsip','audit','outbox'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});
+const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const publik=()=>$('#mode').value==='publik'||sessionStorage.getItem('ap-login')!=='1';
+const maskNIK=n=>n?String(n).slice(0,4)+'********'+String(n).slice(-2):'-';
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():uid()+'-'+uid()+'-'+uid();
+
+/* ---------- Outbox offline-online ----------
+   Setiap perubahan dicatat ke antrean (outbox) dengan UUID.
+   Saat online, antrean ditandai "tersinkron lokal". Belum ada backend,
+   jadi ini BUKAN sinkron ke server — sinkron server butuh backend
+   tahap berikutnya (lihat README). Data utama tetap di localStorage. */
+function catatOutbox(entitas,aksi,detail){
+  db.outbox.push({uuid:uuid(),waktu:new Date().toISOString(),entitas,aksi,detail,status:'menunggu'});
+  if(db.outbox.length>200)db.outbox=db.outbox.slice(-200);
+}
+function perbaruiStatus(){
+  const online=navigator.onLine;
+  const menunggu=db.outbox.filter(o=>o.status==='menunggu').length;
+  const dot=$('#dot-jaringan'),teks=$('#teks-jaringan'),sinkron=$('#teks-sinkron');
+  if(!dot||!teks||!sinkron)return;
+  dot.className='dot '+(online?'on':'off');
+  teks.textContent=online?'Online':'Offline';
+  sinkron.textContent=menunggu?('⏳ '+menunggu+' perubahan menunggu sinkron')
+    :(online?'✔ Semua perubahan tersinkron lokal':'✔ Data tersimpan di perangkat');
+}
+function sinkronkanOutbox(){
+  if(!navigator.onLine){perbaruiStatus();return;}
+  let berubah=false;
+  db.outbox.forEach(o=>{if(o.status==='menunggu'){o.status='tersinkron-lokal';o.tersinkronPada=new Date().toISOString();berubah=true;}});
+  if(berubah)simpan();
+  perbaruiStatus();
+}
+window.addEventListener('online',sinkronkanOutbox);
+window.addEventListener('offline',perbaruiStatus);
+
+function audit(entitas,aksi,detail){
+  db.audit.unshift({id:uid(),waktu:new Date().toISOString(),entitas,aksi,detail});
+  catatOutbox(entitas,aksi,detail);
+  // Kalau sedang online, langsung tandai tersinkron lokal setelah simpan.
+  queueMicrotask(sinkronkanOutbox);
+}
+const TABS=[['dashboard','📊','Dashboard'],['bidang','🗺️','Bidang Tanah'],['pihak','👥','Penjual/Pembeli'],['transaksi','🤝','Transaksi'],['peta','📍','Peta'],['arsip','🗄️','Arsip'],['riwayat','🕘','Riwayat']];
+$('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}"><span style="width:20px;text-align:center">${ic}</span>${l}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');$('#judul-halaman').textContent=TABS.find(t=>t[0]===b.dataset.t)[2];if(b.dataset.t==='peta'&&map)setTimeout(()=>map.invalidateSize(),50);render();});
+function setMode(v){$('#mode').value=v;$('#mode-mobile').value=v;}
+function mintaMode(v){
+  if(v==='pengelola'&&sessionStorage.getItem('ap-login')!=='1'){setMode('publik');tampilLogin();render();return;}
+  setMode(v);render();
+}
+$('#mode').onchange=e=>mintaMode(e.target.value);
+$('#mode-mobile').onchange=e=>mintaMode(e.target.value);
+
+/* ---------- Peta ---------- */
+let map=null,layer=null;
+if(window.L){map=L.map('map').setView([-2.1,106.1],8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+layer=L.layerGroup().addTo(map);}
+else{$('#map').innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#64748b">🗺️ Peta butuh internet sekali untuk memuat Leaflet/OpenStreetMap.<br>Data bidang tetap bisa diinput &amp; diimpor offline.</div>';}
+function gambarPeta(){
+  if(!map||!layer)return;
+  layer.clearLayers();
+  db.bidang.filter(b=>!publik()||b.status==='disetujui').forEach(b=>{
+    if(!b.koordinat||b.koordinat.length<3)return;
+    const p=L.polygon(b.koordinat,{color:b.status==='disetujui'?'#2563eb':'#f59e0b',weight:2,fillOpacity:.25}).addTo(layer);
+    p.bindPopup(`<b>${esc(b.nama)}</b><br>${esc(b.desa||'')}, ${esc(b.kecamatan||'')}<br>Luas: ${esc(b.luas||'-')} m²<br>Status: ${esc(b.status)}<br>Alas hak: ${esc(b.jenisAlasHak||'-')}${publik()?'':'<br>No: '+esc(b.nomorAlasHak||'-')}`);
+  });
+}
+
+/* ---------- Bidang ---------- */
+function renderBidang(){
+  const list=db.bidang.filter(b=>!publik()||b.status==='disetujui');
+  $('#tab-bidang').innerHTML=`
+  ${publik()?'':'<div class="card"><h3>Tambah / ubah bidang</h3><form id="f-bidang"><input type="hidden" name="id"><div class="grid">'
+    +[['nama','Nama bidang*'],['kode','Kode/NIB'],['luas','Luas (m²)'],['jenisAlasHak','Jenis alas hak (SHM/HGB/Girik/SKT)'],['nomorAlasHak','Nomor alas hak'],['desa','Desa'],['kecamatan','Kecamatan'],['kabupaten','Kabupaten'],['provinsi','Provinsi'],['utara','Batas utara'],['selatan','Batas selatan'],['timur','Batas timur'],['barat','Batas barat']]
+      .map(([n,l])=>`<div><label>${l}</label><input name="${n}"></div>`).join('')
+    +'</div><label>Koordinat poligon (lat,lng per baris)</label><textarea name="koordinat" rows="4" placeholder="-2.1000,106.1000"></textarea>'
+    +'<div class="row" style="margin-top:10px"><button class="act" type="submit">💾 Simpan sebagai draft/versi baru</button></div></form></div>'}
+  <div class="card"><h3>Daftar bidang (${list.length})</h3><div class="tbl"><table><tr><th>Nama</th><th>Lokasi</th><th>Luas</th><th>Alas hak</th><th>Status</th><th>Versi</th><th></th></tr>
+  ${list.map(b=>`<tr><td><b>${esc(b.nama)}</b></td><td>${esc([b.desa,b.kecamatan,b.kabupaten].filter(Boolean).join(', '))}</td><td>${esc(b.luas||'-')} m²</td>
+    <td>${esc(b.jenisAlasHak||'-')}${publik()?'':' '+esc(b.nomorAlasHak||'')}</td>
+    <td><span class="badge ${b.status==='disetujui'?'ok':'draft'}">${esc(b.status)}</span></td><td>v${b.versi||1}</td>
+    <td class="row">${publik()?'':`<button class="act" onclick="setujui('${b.id}')">✔ Setujui</button><button class="act" onclick="ubahBidang('${b.id}')">✏️ Ubah</button><button class="act" onclick="lihatVersi('${b.id}')">Riwayat versi</button><button class="act" onclick="hapus('bidang','${b.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Belum ada bidang.</td></tr>'}
+  </table></div><div id="versi"></div></div>`;
+  const f=$('#f-bidang'); if(f)f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+    d.koordinat=d.koordinat.split('\n').map(s=>s.split(',').map(Number)).filter(a=>a.length===2&&a.every(isFinite));
+    if(d.id){const b=db.bidang.find(x=>x.id===d.id);b.riwayat=b.riwayat||[];b.riwayat.push({...b,riwayat:undefined});Object.assign(b,d,{status:'draft',versi:(b.versi||1)+1});audit('bidang','ubah',b.nama+' → v'+b.versi);}
+    else{d.id=uid();d.status='draft';d.versi=1;d.riwayat=[];db.bidang.push(d);audit('bidang','tambah',d.nama);}
+    simpan();render();};
+}
+window.setujui=id=>{const b=db.bidang.find(x=>x.id===id);b.status='disetujui';audit('bidang','setujui',b.nama+' v'+b.versi);simpan();render();};
+window.ubahBidang=id=>{const b=db.bidang.find(x=>x.id===id),f=$('#f-bidang');Object.keys(b).forEach(k=>{if(f.elements[k])f.elements[k].value=k==='koordinat'?(b.koordinat||[]).map(c=>c.join(',')).join('\n'):b[k]??'';});window.scrollTo(0,0);};
+window.tutupModal=()=>$('#modal').classList.add('hide');
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')tutupModal();});
+window.lihatVersi=id=>{const b=db.bidang.find(x=>x.id===id);
+  $('#modal-judul').textContent='Riwayat versi '+b.nama;
+  $('#modal-isi').innerHTML=((b.riwayat||[]).map((v,i)=>`<p class="mut">v${v.versi} — ${esc(v.status)}, luas ${esc(v.luas||'-')} m², alas hak ${esc(v.jenisAlasHak||'-')} <button class="act" onclick="pulihkan('${id}',${i});tutupModal()">Pulihkan</button></p>`).join('')||'<p class="mut">Belum ada versi lama.</p>');
+  $('#modal').classList.remove('hide');};
+window.pulihkan=(id,i)=>{const b=db.bidang.find(x=>x.id===id),v=b.riwayat[i];b.riwayat.push({...b,riwayat:undefined});Object.assign(b,v,{status:'draft',versi:(b.versi||1)+1});audit('bidang','pulihkan',b.nama);simpan();render();};
+
+/* ---------- Pihak ---------- */
+function renderPihak(){
+  if(publik()){$('#tab-pihak').innerHTML='<div class="card warn">🔒 Data identitas penjual/pembeli tidak ditampilkan di mode publik.</div>';return;}
+  $('#tab-pihak').innerHTML=`<div class="card"><h3>Tambah pihak</h3><form id="f-pihak"><div class="grid">
+    <div><label>Nama*</label><input name="nama" required></div>
+    <div><label>Peran</label><select name="peran"><option>penjual</option><option>pembeli</option><option>saksi</option><option>kuasa</option></select></div>
+    <div><label>NIK (16 digit)</label><input name="nik" inputmode="numeric" maxlength="16"></div>
+    <div><label>Tempat/tanggal lahir</label><input name="ttl"></div>
+    <div><label>Pekerjaan</label><input name="pekerjaan"></div>
+    <div><label>Telepon</label><input name="telepon"></div>
+    <div><label>Alamat</label><input name="alamat"></div></div>
+    <div class="row" style="margin-top:10px"><button class="act">💾 Simpan</button></div></form></div>
+  <div class="card"><div class="tbl"><table><tr><th>Nama</th><th>Peran</th><th>NIK</th><th>Telepon</th><th></th></tr>
+  ${db.pihak.map(p=>`<tr><td>${esc(p.nama)}</td><td><span class="badge">${esc(p.peran)}</span></td><td>${maskNIK(p.nik)}</td><td>${esc(p.telepon||'-')}</td><td><button class="act" onclick="hapus('pihak','${p.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Belum ada pihak.</td></tr>'}</table></div></div>`;
+  $('#f-pihak').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    if(d.nik&&!/^\d{16}$/.test(d.nik))return alert('NIK harus tepat 16 digit angka.');
+    d.id=uid();db.pihak.push(d);audit('pihak','tambah',d.nama+' ('+d.peran+')');simpan();render();};
+}
+
+/* ---------- Transaksi ---------- */
+const namaPihak=id=>db.pihak.find(p=>p.id===id)?.nama||'-';
+const namaBidang=id=>db.bidang.find(b=>b.id===id)?.nama||'-';
+function renderTransaksi(){
+  const opsi=(arr,sel)=>arr.map(x=>`<option value="${x.id}">${esc(x.nama)}</option>`).join('');
+  $('#tab-transaksi').innerHTML=`
+  ${publik()?'':'<div class="card"><h3>Catat transaksi</h3><form id="f-trx"><div class="grid">'
+    +`<div><label>Bidang*</label><select name="bidangId" required>${opsi(db.bidang)}</select></div>`
+    +`<div><label>Penjual*</label><select name="penjualId" required>${opsi(db.pihak.filter(p=>p.peran==='penjual'))}</select></div>`
+    +`<div><label>Pembeli*</label><select name="pembeliId" required>${opsi(db.pihak.filter(p=>p.peran==='pembeli'))}</select></div>`
+    +[['tanggal','Tanggal','date'],['harga','Harga (Rp)','number'],['nomorAkta','Nomor akta/AJB','text'],['pejabat','Notaris/PPAT/pejabat','text'],['saksi','Saksi','text']]
+      .map(([n,l,t])=>`<div><label>${l}</label><input name="${n}" type="${t}"></div>`).join('')
+    +'</div><div class="row" style="margin-top:10px"><button class="act">💾 Simpan transaksi</button></div></form></div>'}
+  <div class="card"><h3>Daftar transaksi</h3><div class="tbl"><table><tr><th>Tanggal</th><th>Bidang</th>${publik()?'':'<th>Penjual → Pembeli</th><th>Harga</th><th>Akta</th>'}<th></th></tr>
+  ${db.transaksi.map(t=>`<tr><td>${esc(t.tanggal||'-')}</td><td>${esc(namaBidang(t.bidangId))}</td>
+    ${publik()?'':`<td>${esc(namaPihak(t.penjualId))} → ${esc(namaPihak(t.pembeliId))}</td><td>Rp ${Number(t.harga||0).toLocaleString('id-ID')}</td><td>${esc(t.nomorAkta||'-')}</td>`}
+    <td class="row">${publik()?'':`<button class="act" onclick="cetak('${t.id}')">🖨 Cetak ringkasan</button><button class="act" onclick="hapus('transaksi','${t.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Belum ada transaksi.</td></tr>'}</table></div></div>`;
+  const f=$('#f-trx'); if(f)f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    const b=db.bidang.find(x=>x.id===d.bidangId);
+    if(!d.penjualId||!d.pembeliId||!b||!b.jenisAlasHak)return alert('Transaksi wajib ada penjual, pembeli, dan alas hak bidang.');
+    d.id=uid();db.transaksi.push(d);audit('transaksi','tambah',namaBidang(d.bidangId));simpan();render();};
+}
+window.cetak=id=>{const t=db.transaksi.find(x=>x.id===id),b=db.bidang.find(x=>x.id===t.bidangId)||{};
+  const w=window.open('','_blank');w.document.write(`<title>Ringkasan Transaksi</title><h2>Ringkasan Transaksi Tanah</h2>
+  <table border="1" cellspacing="0" cellpadding="8">
+  <tr><td>Bidang</td><td>${esc(b.nama)} (${esc([b.desa,b.kecamatan,b.kabupaten].filter(Boolean).join(', '))})</td></tr>
+  <tr><td>Luas / alas hak</td><td>${esc(b.luas||'-')} m² / ${esc(b.jenisAlasHak||'-')} ${esc(b.nomorAlasHak||'')}</td></tr>
+  <tr><td>Penjual</td><td>${esc(namaPihak(t.penjualId))}</td></tr><tr><td>Pembeli</td><td>${esc(namaPihak(t.pembeliId))}</td></tr>
+  <tr><td>Tanggal / harga</td><td>${esc(t.tanggal)} / Rp ${Number(t.harga||0).toLocaleString('id-ID')}</td></tr>
+  <tr><td>Akta / pejabat / saksi</td><td>${esc(t.nomorAkta||'-')} / ${esc(t.pejabat||'-')} / ${esc(t.saksi||'-')}</td></tr></table></div>
+  <p><small>Dicetak ${new Date().toLocaleString('id-ID')} — dokumen ringkasan internal, bukan pengganti akta resmi.</small></p>`);
+  w.document.close();w.print();};
+
+/* ---------- Arsip & riwayat ---------- */
+function renderArsip(){
+  if(publik()){$('#tab-arsip').innerHTML='<div class="card warn">🔒 Arsip dokumen hanya untuk pengelola.</div>';return;}
+  $('#tab-arsip').innerHTML=`<div class="card"><h3>Catat arsip dokumen</h3><form id="f-arsip"><div class="grid">
+    <div><label>Judul dokumen*</label><input name="judul" required></div>
+    <div><label>Jenis</label><input name="jenis" placeholder="Scan SHM / KTP / AJB"></div>
+    <div><label>Bidang terkait</label><select name="bidangId"><option value="">-</option>${db.bidang.map(b=>`<option value="${b.id}">${esc(b.nama)}</option>`).join('')}</select></div>
+    <div><label>Lokasi simpan fisik</label><input name="lokasi"></div>
+    <div><label>File (hash SHA-256 dicatat, file tidak diunggah)</label><input type="file" id="arsip-file"></div></div>
+    <div class="row" style="margin-top:10px"><button class="act">💾 Simpan arsip</button></div></form></div>
+  <div class="card"><div class="tbl"><table><tr><th>Judul</th><th>Jenis</th><th>Bidang</th><th>Lokasi</th><th>SHA-256</th><th></th></tr>
+  ${db.arsip.map(a=>`<tr><td>${esc(a.judul)}</td><td>${esc(a.jenis||'-')}</td><td>${esc(namaBidang(a.bidangId))}</td><td>${esc(a.lokasi||'-')}</td><td class="mut">${esc((a.hash||'').slice(0,16))}…</td><td><button class="act" onclick="hapus('arsip','${a.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Belum ada arsip.</td></tr>'}</table></div></div>`;
+  $('#f-arsip').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));delete d[''];
+    const file=$('#arsip-file').files[0];
+    if(file){const buf=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',buf);
+      d.hash=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');d.namaFile=file.name;}
+    d.id=uid();db.arsip.push(d);audit('arsip','tambah',d.judul);simpan();render();};
+}
+function renderRiwayat(){
+  if(publik()){$('#tab-riwayat').innerHTML='<div class="card warn">🔒 Audit log hanya untuk pengelola.</div>';return;}
+  const menunggu=db.outbox.filter(o=>o.status==='menunggu').length;
+  $('#tab-riwayat').innerHTML=`<div class="card"><h3>Status sinkron</h3>
+  <p class="mut">${navigator.onLine?'🟢 Online':'🟠 Offline'} — ${menunggu?menunggu+' perubahan menunggu sinkron':'semua perubahan tersinkron lokal'}.
+  Catatan jujur: belum ada backend, jadi "tersinkron lokal" artinya antrean perubahan sudah ditandai selesai di perangkat ini,
+  bukan terkirim ke server. Sinkron antar-perangkat butuh backend tahap berikutnya.</p></div>
+  <div class="card"><h3>Audit log</h3><div class="tbl"><table><tr><th>Waktu</th><th>Entitas</th><th>Aksi</th><th>Detail</th></tr>
+  ${db.audit.map(a=>`<tr><td>${new Date(a.waktu).toLocaleString('id-ID')}</td><td>${esc(a.entitas)}</td><td>${esc(a.aksi)}</td><td>${esc(a.detail)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Belum ada catatan.</td></tr>'}</table></div>
+  <div class="row" style="margin-top:10px"><button class="act" onclick="backup()">⬇ Backup JSON</button>
+  <label style="margin:0">Pulihkan <input type="file" accept=".json" style="width:auto" onchange="pulihkanBackup(this)"></label></div></div>`;
+}
+window.backup=()=>unduh(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'backup-si-peretas.json');
+window.pulihkanBackup=async inp=>{db=JSON.parse(await inp.files[0].text());
+  ['bidang','pihak','transaksi','arsip','audit','outbox'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});
+  audit('backup','pulihkan','dari file JSON');simpan();render();alert('Backup dipulihkan.');};
+window.hapus=(kol,id)=>{if(!confirm('Hapus data ini?'))return;db[kol]=db[kol].filter(x=>x.id!==id);audit(kol,'hapus',id);simpan();render();};
+
+/* ---------- Impor / ekspor ---------- */
+function unduh(blob,nama){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function keKML(){
+  const pm=db.bidang.filter(b=>b.koordinat?.length>=3&&(!publik()||b.status==='disetujui')).map(b=>
+   `<Placemark><name>${esc(b.nama)}</name><description>Luas ${esc(b.luas||'-')} m2, status ${esc(b.status)}, alas hak ${esc(b.jenisAlasHak||'-')}${publik()?'':' '+esc(b.nomorAlasHak||'')}</description>
+    <Polygon><outerBoundaryIs><LinearRing><coordinates>${[...b.koordinat,b.koordinat[0]].map(c=>c[1]+','+c[0]+',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>SI PERETAS</name>${pm}</Document></kml>`;
+}
+window.ekspor=async fmt=>{
+  if(fmt==='kml')return unduh(new Blob([keKML()],{type:'application/vnd.google-earth.kml+xml'}),'bidang-tanah.kml');
+  if(fmt==='kmz'){if(!window.JSZip)return alert('Ekspor KMZ butuh internet sekali untuk memuat JSZip. Ekspor KML tetap bisa offline.');const z=new JSZip();z.file('doc.kml',keKML());return unduh(await z.generateAsync({type:'blob'}),'bidang-tanah.kmz');}
+  const fc={type:'FeatureCollection',features:db.bidang.filter(b=>b.koordinat?.length>=3&&(!publik()||b.status==='disetujui')).map(b=>({type:'Feature',
+    properties:{nama:b.nama,luas:b.luas,status:b.status,jenisAlasHak:b.jenisAlasHak,...(publik()?{}:{nomorAlasHak:b.nomorAlasHak})},
+    geometry:{type:'Polygon',coordinates:[[...b.koordinat,b.koordinat[0]].map(c=>[c[1],c[0]])]}}))};
+  unduh(new Blob([JSON.stringify(fc,null,2)],{type:'application/geo+json'}),'bidang-tanah.geojson');
+};
+function parseKML(teks){
+  const doc=new DOMParser().parseFromString(teks,'text/xml');const hasil=[];
+  doc.querySelectorAll('Placemark').forEach(pm=>{
+    const c=pm.querySelector('Polygon coordinates')?.textContent.trim();if(!c)return;
+    const koord=c.split(/\s+/).map(s=>{const[lng,lat]=s.split(',').map(Number);return[lat,lng];}).filter(a=>a.every(isFinite));
+    if(koord.length>1&&koord[0].join()===koord.at(-1).join())koord.pop();
+    if(koord.length>=3)hasil.push({nama:pm.querySelector('name')?.textContent||'Bidang impor',koordinat:koord});
+  });return hasil;
+}
+function parseGeoJSON(teks){
+  const g=JSON.parse(teks),feats=g.type==='FeatureCollection'?g.features:[g];const hasil=[];
+  feats.forEach(f=>{const geo=f.geometry||f;const ring=geo.type==='Polygon'?geo.coordinates[0]:geo.type==='MultiPolygon'?geo.coordinates[0][0]:null;
+    if(!ring)return;const koord=ring.map(c=>[c[1],c[0]]);
+    if(koord.length>1&&koord[0].join()===koord.at(-1).join())koord.pop();
+    if(koord.length>=3)hasil.push({nama:f.properties?.nama||f.properties?.name||'Bidang impor',koordinat:koord});});
+  return hasil;
+}
+$('#imp').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;let hasil=[];
+  try{
+    if(file.name.toLowerCase().endsWith('.kmz')){if(!window.JSZip)return alert('Impor KMZ butuh internet sekali untuk memuat JSZip. Impor KML/GeoJSON tetap bisa offline.');const z=await JSZip.loadAsync(file);
+      const kmlName=Object.keys(z.files).find(n=>n.toLowerCase().endsWith('.kml'));
+      hasil=parseKML(await z.files[kmlName].async('string'));}
+    else if(file.name.toLowerCase().endsWith('.kml'))hasil=parseKML(await file.text());
+    else hasil=parseGeoJSON(await file.text());
+  }catch(err){return alert('Gagal membaca file: '+err.message);}
+  if(!hasil.length)return alert('Tidak ada poligon bidang di file itu.');
+  hasil.forEach(h=>{db.bidang.push({id:uid(),nama:h.nama,koordinat:h.koordinat,status:'draft',versi:1,riwayat:[]});audit('bidang','impor',h.nama);});
+  simpan();render();
+  const semua=hasil.flatMap(h=>h.koordinat);if(map)map.fitBounds(semua);
+  alert(hasil.length+' bidang diimpor sebagai draft. Lengkapi alas hak lalu setujui di tab Bidang.');
+};
+
+
+/* ---------- Dashboard ---------- */
+function barisBar(label,n,max,warna){
+  const pct=max?Math.round(n/max*100):0;
+  return `<div class="bar-row"><span>${esc(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;${warna?'background:'+warna:''}"></div></div><b>${n}</b></div>`;
+}
+function renderDashboard(){
+  const bidang=db.bidang.filter(b=>!publik()||b.status==='disetujui');
+  const disetujui=db.bidang.filter(b=>b.status==='disetujui').length;
+  const draft=db.bidang.filter(b=>b.status!=='disetujui').length;
+  const jenis={};bidang.forEach(b=>{const j=b.jenisAlasHak||'Belum diisi';jenis[j]=(jenis[j]||0)+1;});
+  const maksJenis=Math.max(0,...Object.values(jenis));
+  const terbaru=[...bidang].slice(-5).reverse();
+  const stat=(cls,ic,num,lbl,sub)=>`<div class="stat-card ${cls}"><div class="top"><div><div class="lbl">${lbl}</div><div class="num">${num}</div></div><div class="ic">${ic}</div></div><div class="sub">${sub}</div></div>`;
+  $('#tab-dashboard').innerHTML=`
+  <div class="stats">
+    ${stat('g-blue','🗺️',bidang.length,'Total Bidang Tanah',publik()?'Bidang yang sudah disetujui':'Semua bidang terdaftar')}
+    ${stat('g-green','✅',disetujui,'Bidang Disetujui',publik()?'Tampil untuk publik':draft+' masih draft')}
+    ${stat('g-amber','🤝',db.transaksi.length,'Transaksi',publik()?'Transaksi tercatat':'Jual-beli tercatat')}
+    ${stat('g-rose','🗄️',publik()?'—':db.arsip.length,'Arsip Dokumen',publik()?'Khusus pengelola':'Dokumen tercatat')}
+  </div>
+  <div class="charts">
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div><canvas id="chartStatus" height="200" style="width:100%"></canvas></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Komposisi Jenis Alas Hak</h3><span class="badge ok">Aktif</span></div><canvas id="chartAlas" height="200" style="width:100%"></canvas></div>
+  </div>
+  <div class="card"><h3>Bidang Tanah Terbaru</h3>
+    <div class="tbl"><table><tr><th>Nama</th><th>Lokasi</th><th>Luas</th><th>Alas hak</th><th>Status</th></tr>
+    ${terbaru.map(b=>`<tr><td><b>${esc(b.nama)}</b></td><td>${esc([b.desa,b.kecamatan,b.kabupaten].filter(Boolean).join(', '))}</td><td>${esc(b.luas||'-')} m²</td><td>${esc(b.jenisAlasHak||'-')}</td><td><span class="badge ${b.status==='disetujui'?'ok':'draft'}">${esc(b.status)}</span></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Belum ada bidang. Tambahkan lewat menu Bidang Tanah atau impor KMZ di menu Peta.</td></tr>'}
+    </table></div></div>`;
+  // Grafik canvas ala Chart.js referensi, digambar manual agar offline
+  const cs=$('#chartStatus');if(cs){const x=cs.getContext('2d');cs.width=cs.clientWidth*2;cs.height=400;x.scale(2,2);
+    const W=cs.clientWidth,H=200,data=publik()?[['Disetujui',disetujui,'#10b981']]:[['Disetujui',disetujui,'#10b981'],['Draft',draft,'#f59e0b']];
+    const mx=Math.max(1,...data.map(d=>d[1]));x.strokeStyle='#e2e8f0';x.fillStyle='#64748b';x.font='12px Poppins,sans-serif';
+    for(let i=0;i<=4;i++){const y=20+(H-60)*i/4;x.beginPath();x.moveTo(36,y);x.lineTo(W-10,y);x.stroke();x.fillText(Math.round(mx*(4-i)/4),8,y+4);}
+    data.forEach((d,i)=>{const bw=Math.min(90,(W-80)/data.length*.55),cx=50+(W-70)*(i+.5)/data.length,h=(H-60)*d[1]/mx;
+      x.fillStyle=d[2];x.beginPath();x.roundRect(cx-bw/2,H-40-h,bw,Math.max(h,2),6);x.fill();
+      x.fillStyle='#334155';x.textAlign='center';x.fillText(d[0],cx,H-18);x.fillText(d[1],cx,H-48-h);x.textAlign='left';});}
+  const ca=$('#chartAlas');if(ca){const x=ca.getContext('2d');ca.width=ca.clientWidth*2;ca.height=400;x.scale(2,2);
+    const W=ca.clientWidth,H=200,ent=Object.entries(jenis),tot=Math.max(1,ent.reduce((a,e)=>a+e[1],0));
+    const warna=['#2563eb','#10b981','#f59e0b','#f43f5e','#8b5cf6','#06b6d4'];let a0=-Math.PI/2;
+    if(!ent.length){x.strokeStyle='#e2e8f0';x.lineWidth=26;x.beginPath();x.arc(W/2-70,H/2,62,0,7);x.stroke();}
+    ent.forEach((e,i)=>{const a1=a0+Math.PI*2*e[1]/tot;x.strokeStyle=warna[i%6];x.lineWidth=26;
+      x.beginPath();x.arc(W/2-70,H/2,62,a0+.02,a1-.02);x.stroke();a0=a1;
+      x.fillStyle=warna[i%6];x.fillRect(W/2+30,34+i*26,12,12);x.fillStyle='#334155';x.font='12px Poppins,sans-serif';
+      x.fillText(e[0]+' ('+e[1]+')',W/2+50,44+i*26);});}
+
+}
+
+
+function render(){renderAuth();renderDashboard();gambarPeta();renderBidang();renderPihak();renderTransaksi();renderArsip();renderRiwayat();perbaruiStatus();}
+
+
+/* ---------- Login lokal pengelola ----------
+   Password TIDAK disimpan plaintext: hanya hash SHA-256 + salt acak
+   di localStorage perangkat ini. Ini login lokal, BUKAN keamanan server:
+   siapa pun yang memegang perangkat/browser ini bisa menghapus datanya.
+   Mode publik tanpa login hanya melihat data publik. */
+const AUTH_KEY='aplikasi-pertanahan-auth';
+const ambilAuth=()=>{try{return JSON.parse(localStorage.getItem(AUTH_KEY));}catch{return null;}};
+async function hashPassword(password,salt){
+  const data=new TextEncoder().encode(salt+':'+password);
+  const buf=await crypto.subtle.digest('SHA-256',data);
+  return [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const sudahLogin=()=>sessionStorage.getItem('ap-login')==='1';
+function tampilLogin(){
+  const auth=ambilAuth();
+  $('#login-sub').textContent=auth?'Masuk sebagai pengelola untuk membuka data lengkap'
+    :'Pertama kali: buat username & password pengelola perangkat ini';
+  $('#btn-login').textContent=auth?'Masuk Sistem':'Buat Password & Masuk';
+  $('#login-confirm-wrap').classList.toggle('hide',!!auth);
+  $('#login-overlay').classList.remove('hide');
+}
+function sembunyiLogin(){$('#login-overlay').classList.add('hide');}
+$('#btn-login-publik').onclick=()=>{setMode('publik');sembunyiLogin();render();};
+$('#f-login').onsubmit=async e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  const auth=ambilAuth();
+  if(!auth){
+    if(d.password.length<6)return alert('Password minimal 6 karakter.');
+    if(d.password!==d.password2)return alert('Ulangi password tidak sama.');
+    const salt=uuid();
+    localStorage.setItem(AUTH_KEY,JSON.stringify({username:d.username,salt,hash:await hashPassword(d.password,salt)}));
+  }else{
+    if(d.username!==auth.username||await hashPassword(d.password,auth.salt)!==auth.hash)
+      return alert('Username atau password salah.');
+  }
+  sessionStorage.setItem('ap-login','1');
+  setMode('pengelola');sembunyiLogin();render();
+  alert('Selamat datang, '+d.username+'. Mode pengelola aktif.');
+};
+window.logout=()=>{
+  sessionStorage.removeItem('ap-login');setMode('publik');render();
+  alert('Sudah logout. Sekarang mode publik.');
+};
+window.gantiPassword=()=>{
+  if(!sudahLogin())return tampilLogin();
+  $('#modal-judul').textContent='Ganti Password Pengelola';
+  $('#modal-isi').innerHTML=`<form id="f-ganti">
+    <label>Password lama</label><input name="lama" type="password" required>
+    <label>Password baru (min. 6 karakter)</label><input name="baru" type="password" required>
+    <label>Ulangi password baru</label><input name="baru2" type="password" required>
+    <div class="row" style="margin-top:14px"><button class="act" type="submit">💾 Simpan password baru</button></div></form>`;
+  $('#modal').classList.remove('hide');
+  $('#f-ganti').onsubmit=async ev=>{
+    ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));const auth=ambilAuth();
+    if(await hashPassword(d.lama,auth.salt)!==auth.hash)return alert('Password lama salah.');
+    if(d.baru.length<6)return alert('Password baru minimal 6 karakter.');
+    if(d.baru!==d.baru2)return alert('Ulangi password baru tidak sama.');
+    const salt=uuid();
+    localStorage.setItem(AUTH_KEY,JSON.stringify({username:auth.username,salt,hash:await hashPassword(d.baru,salt)}));
+    tutupModal();alert('Password berhasil diganti.');
+  };
+};
+function renderAuth(){
+  const el=$('#auth-aksi');if(!el)return;
+  el.innerHTML=sudahLogin()
+    ?`<span style="opacity:.85">👤 ${esc(ambilAuth()?.username||'Pengelola')}</span>
+      <button class="act" onclick="gantiPassword()">🔑 Ganti password</button>
+      <button class="act" onclick="logout()">Keluar</button>`
+    :`<button class="act" onclick="tampilLogin()">🔐 Login Pengelola</button>`;
+}
+if(!sudahLogin()){setMode('publik');tampilLogin();}
+$('#tgl-hari-ini').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ---------- PWA: service worker + tombol install ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+let promptInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();promptInstall=e;$('#btn-install').classList.remove('hide');
+});
+$('#btn-install').onclick=async()=>{
+  if(!promptInstall)return;
+  promptInstall.prompt();
+  await promptInstall.userChoice;
+  promptInstall=null;$('#btn-install').classList.add('hide');
+};
+window.addEventListener('appinstalled',()=>$('#btn-install').classList.add('hide'));
+render();sinkronkanOutbox();
+</script>
+</body>
+</html>
