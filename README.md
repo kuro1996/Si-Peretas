@@ -146,3 +146,27 @@ hanya mengunci tampilan di browser/perangkat ini; siapa pun yang memegang
 perangkat bisa menghapus data browser, dan data tidak tersinkron antar
 perangkat. Untuk keamanan dan multi-pengguna sesungguhnya perlu backend
 dengan akun dan role (roadmap tahap berikutnya).
+
+## Kecamatan Simpang Katis — 10 desa, surat & rekap
+
+- **Desa & Luas Wilayah**: 10 desa (Simpang Katis, Katis, Terak, Teru,
+  Pasir Garam, Beruas, Puput, Celuak, Pinang Sebatang, Sungkap) dengan
+  luas wilayah BPS *Kecamatan Simpang Katis Dalam Angka 2024*
+  (total 226,94 km²), grafik, persen, dan link Google Maps per desa.
+- **Surat Penguasaan Fisik** dan **Surat Pelepasan Fisik**: penomoran
+  otomatis mulai `500.17.2/0001/19.04.04/2027`, urut naik dengan counter
+  sendiri per jenis (tidak dobel walau data dihapus). Input nama, NIK
+  16 digit, alamat, asal tanah manual, desa, luas, tanggal, GPS.
+  Bisa ubah/hapus/cetak surat.
+- **GPS + Google Maps online**: tombol Ambil Lokasi GPS mengisi
+  koordinat, peta Google Maps embed (tanpa API key) dan tombol Buka di
+  Google Maps. Google Maps butuh internet; poligon Leaflet/OSM tetap
+  tersedia untuk area yang pernah dibuka saat offline.
+- **Rekap otomatis**: gabungan kedua surat + bidang + transaksi,
+  filter desa/jenis/tahun, total per desa/jenis, download CSV/Excel,
+  cetak/PDF, selalu data terbaru. NIK termasking & alamat disembunyikan
+  di mode publik, termasuk file download publik.
+- **Logo SI PERETAS**: perisai + pin peta + poligon bidang + huruf SP,
+  gradasi biru-hijau (`icon.svg`), dipakai di login, sidebar, favicon,
+  dan ikon PWA. Tampilan HP responsif dengan menu bawah yang bisa
+  digeser, tanpa teks terpotong.
