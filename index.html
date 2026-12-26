@@ -74,7 +74,13 @@ button.act:hover,.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#1
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
 .modal-box{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 25px 60px rgba(0,0,0,.3)}
 /* Layar login */
-#login-overlay{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 50%,#3b82f6 100%);display:flex;align-items:center;justify-content:center;padding:18px}
+/* Tampilan awal/login: gambar hero.jpg di root repo (opsional, mudah diganti).
+   Bila hero.jpg belum ada, fallback gradasi biru tetap tampil. */
+#login-overlay{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,rgba(30,58,138,.82) 0%,rgba(37,99,235,.78) 50%,rgba(59,130,246,.72) 100%),url('hero.jpg') center/cover no-repeat,linear-gradient(135deg,#1e3a8a,#2563eb 50%,#3b82f6);display:flex;align-items:center;justify-content:center;padding:18px}
+.hero-banner{position:relative;overflow:hidden;border-radius:16px;margin-bottom:24px;min-height:170px;background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0ea5e9);color:#fff;display:flex;align-items:flex-end}
+.hero-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-banner .hero-isi{position:relative;padding:22px 24px;background:linear-gradient(0deg,rgba(15,23,42,.72),rgba(15,23,42,0));width:100%}
+.hero-banner h3{margin:0;font-size:22px;font-weight:800}.hero-banner p{margin:4px 0 0;font-size:13px;opacity:.92}
 .login-card{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-radius:24px;max-width:448px;width:100%;padding:40px;box-shadow:0 30px 70px rgba(15,23,42,.4);text-align:center}
 .login-card .logo{width:96px;height:96px;overflow:hidden;background:none;box-shadow:0 14px 30px rgba(15,23,42,.35)}.login-card .logo{margin:0 auto 16px;border-radius:16px;background:linear-gradient(135deg,#3b82f6,#1e40af);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 14px 30px rgba(37,99,235,.4)}
 .login-card h1{margin:0;font-size:24px;font-weight:800;letter-spacing:.5px}
@@ -192,10 +198,28 @@ let db=JSON.parse(localStorage.getItem(KEY)||'{"bidang":[],"pihak":[],"transaksi
 ['bidang','pihak','transaksi','arsip','audit','outbox','suratPenguasaan','suratPelepasan'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});
 if(!db.counterSurat||typeof db.counterSurat!=='object')db.counterSurat={penguasaan:0,pelepasan:0};
 ['penguasaan','pelepasan'].forEach(k=>{if(!Number.isFinite(db.counterSurat[k]))db.counterSurat[k]=0;});
-/* 10 desa Kecamatan Simpang Katis, luas BPS Kecamatan Simpang Katis Dalam Angka 2024 (km2) */
-const DESA=[['Simpang Katis',10.55],['Katis',4.57],['Terak',26.17],['Teru',45.88],['Pasir Garam',10.54],['Beruas',19.08],['Puput',41.57],['Celuak',20.80],['Pinang Sebatang',13.14],['Sungkap',34.64]];
-const LUAS_KECAMATAN=226.94;
-const opsiDesa=sel=>DESA.map(([n])=>`<option ${n===sel?'selected':''}>${n}</option>`).join('');
+/* 10 desa Kecamatan Simpang Katis — luas (ha) & penduduk dari data kecamatan.
+   Total luas kecamatan 24.331 ha. Catatan: daftar awal tertulis "Celuak" dua kali;
+   baris ke-10 adalah Desa Sungkap (3.497 ha, penduduk 2.336) agar total pas 24.331 ha.
+   lat/lng = titik desa (perkiraan kantor desa) dari Wikipedia/Wikidata, bukan
+   koordinat kantor desa yang terverifikasi persis — link peta memakai pencarian
+   Google Maps "Kantor Desa ..." agar titik kantor sebenarnya mudah ditemukan. */
+const DESA=[
+ {nama:'Simpang Katis',luasHa:1027,penduduk:2863,lat:-2.278181,lng:106.059900},
+ {nama:'Katis',luasHa:519,penduduk:1496,lat:-2.293139,lng:106.069889},
+ {nama:'Terak',luasHa:1962,penduduk:5453,lat:-2.182750,lng:106.071339},
+ {nama:'Pasir Garam',luasHa:1070,penduduk:2861,lat:-2.199361,lng:106.050211},
+ {nama:'Teru',luasHa:6839,penduduk:2772,lat:-2.233461,lng:106.047900},
+ {nama:'Beruas',luasHa:1981,penduduk:2111,lat:-2.259831,lng:106.082039},
+ {nama:'Puput',luasHa:3813,penduduk:2642,lat:-2.313850,lng:106.095000},
+ {nama:'Celuak',luasHa:2488,penduduk:3125,lat:-2.329450,lng:106.134700},
+ {nama:'Pinang Sebatang',luasHa:1135,penduduk:1579,lat:-2.329719,lng:106.120919},
+ {nama:'Sungkap',luasHa:3497,penduduk:2336,lat:-2.342289,lng:106.158550}
+];
+const LUAS_KECAMATAN_HA=24331;
+const TOTAL_PENDUDUK=DESA.reduce((a,d)=>a+d.penduduk,0);
+const fmtID=n=>Number(n).toLocaleString('id-ID');
+const opsiDesa=sel=>DESA.map(d=>`<option ${d.nama===sel?'selected':''}>${d.nama}</option>`).join('');
 const gmapEmbed=q=>'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=14&output=embed';
 const gmapLink=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q);
 function ambilGPS(cb){
@@ -425,6 +449,35 @@ function parseKML(teks){
     if(koord.length>=3)hasil.push({nama:pm.querySelector('name')?.textContent||'Bidang impor',koordinat:koord});
   });return hasil;
 }
+/* Parse semua titik & poligon dari KML (untuk file KMZ/KML surat SPPFBT/SPPPFBT) */
+function parseKMLTitik(teks){
+  const doc=new DOMParser().parseFromString(teks,'text/xml');
+  const titik=[],poligon=[];
+  const bacaKoord=t=>t.trim().split(/\s+/).map(s=>{const[lng,lat]=s.split(',').map(Number);return[lat,lng];}).filter(a=>a.every(isFinite));
+  doc.querySelectorAll('Placemark').forEach(pm=>{
+    const nama=pm.querySelector('name')?.textContent?.trim()||'Titik koordinat';
+    pm.querySelectorAll('Point coordinates').forEach(c=>{
+      const k=bacaKoord(c.textContent);if(k.length)titik.push({nama,lat:k[0][0],lng:k[0][1]});});
+    pm.querySelectorAll('Polygon coordinates, LineString coordinates').forEach(c=>{
+      const k=bacaKoord(c.textContent);
+      if(k.length>1&&k[0].join()===k.at(-1).join())k.pop();
+      if(k.length>=2){poligon.push(k);titik.push({nama,lat:k[0][0],lng:k[0][1]});}});
+  });
+  return{titik,poligon};
+}
+async function bacaFileKMZ(file){
+  let teks;
+  if(file.name.toLowerCase().endsWith('.kmz')){
+    if(!window.JSZip)throw new Error('Baca KMZ butuh internet sekali untuk memuat JSZip. File KML tetap bisa offline.');
+    const z=await JSZip.loadAsync(file);
+    const namaKml=Object.keys(z.files).find(n=>n.toLowerCase().endsWith('.kml'));
+    if(!namaKml)throw new Error('File KMZ tidak berisi file KML.');
+    teks=await z.files[namaKml].async('string');
+  }else teks=await file.text();
+  const hasil=parseKMLTitik(teks);
+  if(!hasil.titik.length)throw new Error('Tidak ada titik koordinat di file itu.');
+  return hasil;
+}
 function parseGeoJSON(teks){
   const g=JSON.parse(teks),feats=g.type==='FeatureCollection'?g.features:[g];const hasil=[];
   feats.forEach(f=>{const geo=f.geometry||f;const ring=geo.type==='Polygon'?geo.coordinates[0]:geo.type==='MultiPolygon'?geo.coordinates[0][0]:null;
@@ -453,27 +506,35 @@ $('#imp').onchange=async e=>{
 
 /* ---------- Desa & luas wilayah Kecamatan Simpang Katis ---------- */
 function renderDesa(){
-  const maks=Math.max(...DESA.map(d=>d[1]));
+  const maks=Math.max(...DESA.map(d=>d.luasHa));
   const hitungDesa=n=>({bidang:db.bidang.filter(b=>b.desa===n).length,
     penguasaan:db.suratPenguasaan.filter(x=>x.desa===n).length,
     pelepasan:db.suratPelepasan.filter(x=>x.desa===n).length});
   $('#tab-desa').innerHTML=`<div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa</h3>
-  <p class="mut">Luas wilayah per desa menurut <b>BPS, Kecamatan Simpang Katis Dalam Angka 2024</b>. Total kecamatan <b>${LUAS_KECAMATAN.toLocaleString('id-ID')} km²</b> (22.694 ha).</p>
-  <div class="tbl"><table><tr><th>No</th><th>Desa</th><th>Luas (km²)</th><th>Luas (ha)</th><th>% kecamatan</th><th>Grafik</th><th>Bidang</th><th>Surat Penguasaan</th><th>Surat Pelepasan</th><th>Peta</th></tr>
-  ${DESA.map(([n,luas],i)=>{const h=hitungDesa(n);return `<tr><td>${i+1}</td><td><b>${n}</b></td><td>${luas.toLocaleString('id-ID')}</td><td>${(luas*100).toLocaleString('id-ID')}</td><td>${(luas/LUAS_KECAMATAN*100).toFixed(2).replace('.',',')}%</td>
-    <td style="min-width:130px"><div class="bar-track"><div class="bar-fill" style="width:${Math.round(luas/maks*100)}%"></div></div></td>
+  <p class="mut">Total luas wilayah kecamatan <b>${fmtID(LUAS_KECAMATAN_HA)} ha</b> (${fmtID(LUAS_KECAMATAN_HA/100)} km²),
+  total penduduk <b>${fmtID(TOTAL_PENDUDUK)} jiwa</b>, kepadatan rata-rata <b>${fmtID(Math.round(TOTAL_PENDUDUK/(LUAS_KECAMATAN_HA/100)))} jiwa/km²</b>.
+  Koordinat adalah titik desa (perkiraan kantor desa); tombol peta membuka pencarian Google Maps kantor desa masing-masing.</p>
+  <div class="tbl"><table><tr><th>No</th><th>Desa</th><th>Luas (ha)</th><th>Luas (km²)</th><th>% kecamatan</th><th>Penduduk</th><th>Kepadatan (jiwa/km²)</th><th>Grafik luas</th><th>Koordinat titik desa</th><th>Bidang</th><th>SPPFBT</th><th>SPPPFBT</th><th>Peta kantor desa</th></tr>
+  ${DESA.map((d,i)=>{const h=hitungDesa(d.nama);return `<tr><td>${i+1}</td><td><b>${d.nama}</b></td>
+    <td>${fmtID(d.luasHa)}</td><td>${fmtID(d.luasHa/100)}</td><td>${(d.luasHa/LUAS_KECAMATAN_HA*100).toFixed(2).replace('.',',')}%</td>
+    <td>${fmtID(d.penduduk)}</td><td>${fmtID(Math.round(d.penduduk/(d.luasHa/100)))}</td>
+    <td style="min-width:130px"><div class="bar-track"><div class="bar-fill" style="width:${Math.round(d.luasHa/maks*100)}%"></div></div></td>
+    <td class="mut">${d.lat.toFixed(6)}, ${d.lng.toFixed(6)}<br><span style="font-size:11px">titik desa (perkiraan kantor desa)</span></td>
     <td>${h.bidang}</td><td>${h.penguasaan}</td><td>${h.pelepasan}</td>
-    <td><a target="_blank" rel="noopener" href="${gmapLink('Desa '+n+', Kecamatan Simpang Katis, Bangka Tengah')}">🌐 Google Maps</a></td></tr>`;}).join('')}
-  <tr><td></td><td><b>Total Kecamatan Simpang Katis</b></td><td><b>${LUAS_KECAMATAN.toLocaleString('id-ID')}</b></td><td><b>${(LUAS_KECAMATAN*100).toLocaleString('id-ID')}</b></td><td><b>100%</b></td><td></td>
+    <td><a target="_blank" rel="noopener" href="${gmapLink('Kantor Desa '+d.nama+', Kecamatan Simpang Katis, Bangka Tengah')}">🌐 Google Maps</a><br>
+    <a target="_blank" rel="noopener" href="${gmapLink(d.lat+','+d.lng)}">📍 Titik desa</a></td></tr>`;}).join('')}
+  <tr><td></td><td><b>Total Kecamatan Simpang Katis</b></td><td><b>${fmtID(LUAS_KECAMATAN_HA)}</b></td><td><b>${fmtID(LUAS_KECAMATAN_HA/100)}</b></td><td><b>100%</b></td>
+  <td><b>${fmtID(TOTAL_PENDUDUK)}</b></td><td><b>${fmtID(Math.round(TOTAL_PENDUDUK/(LUAS_KECAMATAN_HA/100)))}</b></td><td></td><td></td>
   <td><b>${db.bidang.length}</b></td><td><b>${db.suratPenguasaan.length}</b></td><td><b>${db.suratPelepasan.length}</b></td><td></td></tr>
   </table></div>
-  <p class="mut">Sumber luas: BPS Kabupaten Bangka Tengah, Kecamatan Simpang Katis Dalam Angka 2024. Angka dapat berubah mengikuti publikasi BPS terbaru.</p></div>`;
+  <p class="mut">Catatan data: daftar awal tertulis Desa Celuak dua kali; baris ke-10 dicatat sebagai <b>Desa Sungkap, luas 3.497 ha, penduduk 2.336 jiwa</b>
+  agar jumlah 10 desa pas dengan total kecamatan 24.331 ha. Perbarui angka ini bila ada data resmi terbaru dari kecamatan/desa.</p></div>`;
 }
 
 /* ---------- Surat penomoran otomatis ---------- */
 const JENIS_SURAT={
-  penguasaan:{kol:'suratPenguasaan',label:'Surat Pernyataan Penguasaan Fisik Bidang Tanah',tab:'tab-penguasaan'},
-  pelepasan:{kol:'suratPelepasan',label:'Surat Pernyataan Penguasaan Pelepasan Fisik Bidang Tanah',tab:'tab-pelepasan'}
+  penguasaan:{kol:'suratPenguasaan',label:'Surat Pernyataan Penguasaan Fisik Bidang Tanah (SPPFBT)',tab:'tab-penguasaan'},
+  pelepasan:{kol:'suratPelepasan',label:'Surat Pernyataan Penguasaan Pelepasan Fisik Bidang Tanah (SPPPFBT)',tab:'tab-pelepasan'}
 };
 const nomorSurat=n=>'500.17.2/'+String(n).padStart(4,'0')+'/19.04.04/2027';
 function renderSurat(jenis){
@@ -493,26 +554,48 @@ function renderSurat(jenis){
     +'<div><label>Tanggal surat</label><input name="tanggal" type="date"></div>'
     +'<div><label>Latitude GPS</label><input name="lat" inputmode="decimal"></div>'
     +'<div><label>Longitude GPS</label><input name="lng" inputmode="decimal"></div>'
-    +'</div><div class="row" style="margin-top:10px"><button class="act" type="button" onclick="gpsKeForm(this)">🛰️ Ambil Lokasi GPS</button>'
+    +'<div><label>File titik koordinat (.kmz / .kml)</label><input type="file" name="fileKmz" accept=".kmz,.kml"></div>'
+    +'</div><p class="mut">Upload file .kmz/.kml titik koordinat bidang: titik &amp; poligon dibaca otomatis, tersimpan di data surat, dan terhubung langsung ke Google Maps. Latitude/longitude manual/GPS boleh dikosongkan bila file KMZ diisi.</p>'
+    +'<div class="row" style="margin-top:10px"><button class="act" type="button" onclick="gpsKeForm(this)">🛰️ Ambil Lokasi GPS</button>'
     +'<button class="act" type="submit">💾 Simpan &amp; beri nomor otomatis</button></div></form></div>'}
   <div class="card"><h3>${label} (${list.length})</h3><div class="tbl"><table>
   <tr><th>Nomor Surat</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah</th><th>Desa</th><th>Luas</th><th>Tanggal</th><th>Lokasi</th><th></th></tr>
   ${list.map(x=>`<tr><td><b>${esc(x.nomor)}</b></td><td>${esc(x.nama)}</td><td>${maskNIK(x.nik)}</td>${publik()?'':'<td>'+esc(x.alamat)+'</td>'}
     <td>${esc(x.asalTanah)}</td><td>${esc(x.desa)}</td><td>${esc(x.luas||'-')} m²</td><td>${esc(x.tanggal||'-')}</td>
-    <td>${x.lat&&x.lng?`<a target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Google Maps</a>`:'-'}</td>
+    <td>${x.lat&&x.lng?`<a target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Google Maps</a><br><span class="mut">${esc(x.lat)}, ${esc(x.lng)}</span>`:'-'}
+    ${x.kmzNama?`<br><span class="badge">📍 ${esc(x.kmzNama)}</span><br><span class="mut">${(x.kmzTitik||[]).length} titik${(x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':''}</span>`:''}
+    ${x.lat&&x.lng?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
     <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada surat tercatat.</td></tr>'}
   </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
-  const f=$('#f-'+jenis); if(f)f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+  const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
-    if(d.id){const x=list.find(y=>y.id===d.id);const nomor=x.nomor;Object.assign(x,d,{nomor});
-      audit(kol,'ubah',nomor+' '+d.nama);}
+    const fileKmz=f.elements.fileKmz?.files?.[0];delete d.fileKmz;
+    if(fileKmz&&fileKmz.size){
+      try{const hasil=await bacaFileKMZ(fileKmz);
+        d.kmzNama=fileKmz.name;d.kmzTitik=hasil.titik;d.kmzPoligon=hasil.poligon;
+        if(!d.lat||!d.lng){d.lat=String(hasil.titik[0].lat);d.lng=String(hasil.titik[0].lng);}
+      }catch(err){return alert('Gagal membaca file KMZ/KML: '+err.message);}
+    }
+    if(d.id){const x=list.find(y=>y.id===d.id);const nomor=x.nomor;
+      if(!d.kmzNama){d.kmzNama=x.kmzNama;d.kmzTitik=x.kmzTitik;d.kmzPoligon=x.kmzPoligon;}
+      Object.assign(x,d,{nomor});audit(kol,'ubah',nomor+' '+d.nama);}
     else{db.counterSurat[jenis]++;d.id=uid();d.nomor=nomorSurat(db.counterSurat[jenis]);
       if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
       list.push(d);audit(kol,'tambah',d.nomor+' '+d.nama);}
-    simpan();render();};
+    simpan();render();
+    if(d.kmzNama)alert('Surat tersimpan. File '+d.kmzNama+' terbaca: '+(d.kmzTitik||[]).length+' titik koordinat terhubung ke Google Maps.');};
 }
 window.ubahSurat=(jenis,id)=>{const {kol}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id),f=$('#f-'+jenis);
-  Object.keys(x).forEach(k=>{if(f.elements[k])f.elements[k].value=x[k]??'';});window.scrollTo(0,0);};
+  Object.keys(x).forEach(k=>{if(f.elements[k]&&f.elements[k].type!=='file')f.elements[k].value=Array.isArray(x[k])?'':(x[k]??'');});window.scrollTo(0,0);};
+window.lihatPetaSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
+  $('#modal-judul').textContent='Peta '+x.nomor;
+  $('#modal-isi').innerHTML=`<p class="mut">${esc(label)} — ${esc(x.nama)}, Desa ${esc(x.desa)}<br>
+    Koordinat: <b>${esc(x.lat)}, ${esc(x.lng)}</b>${x.kmzNama?'<br>File titik koordinat: <b>'+esc(x.kmzNama)+'</b> ('+(x.kmzTitik||[]).length+' titik'+((x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':'')+')':''}</p>
+    <iframe title="Google Maps surat" loading="lazy" style="width:100%;height:360px;border:0;border-radius:12px" src="${gmapEmbed(x.lat+','+x.lng)}"></iframe>
+    ${(x.kmzTitik||[]).length?'<p class="mut">Titik dari KMZ:<br>'+x.kmzTitik.map(t=>esc(t.nama)+' — '+t.lat+', '+t.lng).join('<br>')+'</p>':''}
+    <div class="row" style="margin-top:10px"><a class="act" style="text-decoration:none" target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Buka di Google Maps</a></div>
+    <p class="mut">Embed Google Maps menampilkan titik koordinat; garis poligon KMZ tersimpan di data surat dan daftar titiknya di atas.</p>`;
+  $('#modal').classList.remove('hide');};
 window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
   const tgl=x.tanggal?new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
   const w=window.open('','_blank');w.document.write(`<title>${esc(label)} ${esc(x.nomor)}</title>
@@ -525,7 +608,7 @@ window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[k
   <tr><td>Alamat</td><td>: ${esc(x.alamat)}</td></tr></table>
   <p>Dengan ini menyatakan ${jenis==='penguasaan'?'menguasai secara fisik':'melepaskan penguasaan fisik atas'} bidang tanah
   di Desa ${esc(x.desa)}, Kecamatan Simpang Katis, Kabupaten Bangka Tengah${x.luas?', seluas ± '+esc(x.luas)+' m²':''},
-  yang berasal dari: ${esc(x.asalTanah)}.${x.lat&&x.lng?' Titik koordinat GPS: '+esc(x.lat)+', '+esc(x.lng)+'.':''}</p>
+  yang berasal dari: ${esc(x.asalTanah)}.${x.lat&&x.lng?' Titik koordinat: '+esc(x.lat)+', '+esc(x.lng)+'.':''}${x.kmzNama?' File titik koordinat terlampir: '+esc(x.kmzNama)+' ('+(x.kmzTitik||[]).length+' titik).':''}</p>
   <p>Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
   <p style="text-align:right">Simpang Katis, ${tgl}<br><br><br><b>${esc(x.nama)}</b></p>
   <p><small>Dicetak dari SI PERETAS — periksa kembali redaksi resmi sebelum ditandatangani.</small></p></div>`);
@@ -535,22 +618,22 @@ window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[k
 let filterRekap={desa:'',jenis:'',tahun:''};
 function dataRekap(){
   const baris=[];
-  db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,tanggal:x.tanggal,lat:x.lat,lng:x.lng}));
-  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,tanggal:x.tanggal,lat:x.lat,lng:x.lng}));
-  db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,tanggal:'',lat:b.lat,lng:b.lng}));
-  db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',tanggal:t.tanggal,lat:'',lng:''}));
+  db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik (SPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,tanggal:'',lat:b.lat,lng:b.lng,kmzNama:'',koordinat:b.lat&&b.lng?b.lat+', '+b.lng:'',linkMaps:b.lat&&b.lng?gmapLink(b.lat+','+b.lng):''}));
+  db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',tanggal:t.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:''}));
   return baris.filter(r=>(!filterRekap.desa||r.desa===filterRekap.desa)
     &&(!filterRekap.jenis||r.jenis===filterRekap.jenis)
     &&(!filterRekap.tahun||String(r.tanggal||'').startsWith(filterRekap.tahun)));
 }
 function renderRekap(){
   const rows=dataRekap();
-  const perDesa=DESA.map(([n])=>[n,rows.filter(r=>r.desa===n).length]);
-  const perJenis=['Surat Penguasaan Fisik','Surat Pelepasan Fisik','Bidang Tanah','Transaksi'].map(j=>[j,rows.filter(r=>r.jenis===j).length]);
+  const perDesa=DESA.map(d=>[d.nama,rows.filter(r=>r.desa===d.nama).length]);
+  const perJenis=['Surat Penguasaan Fisik (SPPFBT)','Surat Pelepasan Fisik (SPPPFBT)','Bidang Tanah','Transaksi'].map(j=>[j,rows.filter(r=>r.jenis===j).length]);
   $('#tab-rekap').innerHTML=`<div class="card"><h3>📑 Rekap Otomatis — Kecamatan Simpang Katis</h3>
   <p class="mut">Selalu menampilkan data terbaru dari penyimpanan perangkat ini. Total tampil: <b>${rows.length}</b> baris.</p>
   <div class="grid noprint">
-    <div><label>Filter desa</label><select onchange="filterRekap.desa=this.value;renderRekap()"><option value="">Semua desa</option>${DESA.map(([n])=>`<option ${filterRekap.desa===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label>Filter desa</label><select onchange="filterRekap.desa=this.value;renderRekap()"><option value="">Semua desa</option>${DESA.map(d=>`<option ${filterRekap.desa===d.nama?'selected':''}>${d.nama}</option>`).join('')}</select></div>
     <div><label>Filter jenis</label><select onchange="filterRekap.jenis=this.value;renderRekap()"><option value="">Semua jenis</option>${perJenis.map(([j])=>`<option ${filterRekap.jenis===j?'selected':''}>${j}</option>`).join('')}</select></div>
     <div><label>Filter tahun</label><input placeholder="2027" value="${esc(filterRekap.tahun)}" onchange="filterRekap.tahun=this.value.trim();renderRekap()"></div>
   </div>
@@ -566,13 +649,13 @@ function renderRekap(){
   <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th><th>Tanggal</th><th>Lokasi</th></tr>
   ${rows.map(r=>`<tr><td>${esc(r.jenis)}</td><td><b>${esc(r.nomor)}</b></td><td>${esc(r.nama)}</td><td>${maskNIK(r.nik)}</td>${publik()?'':'<td>'+esc(r.alamat)+'</td>'}
     <td>${esc(r.asalTanah)}</td><td>${esc(r.desa)}</td><td>${esc(r.luas||'-')}</td><td>${esc(r.tanggal||'-')}</td>
-    <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${gmapLink(r.lat+','+r.lng)}">🌐 Google Maps</a>`:'-'}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada data pada filter ini.</td></tr>'}
+    <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${esc(r.linkMaps)}">🌐 Google Maps</a><br><span class="mut">${esc(r.koordinat)}</span>`:'-'}${r.kmzNama?'<br><span class="badge">📍 '+esc(r.kmzNama)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada data pada filter ini.</td></tr>'}
   </table></div></div>`;
 }
 window.unduhRekap=fmt=>{
   const rows=dataRekap();
-  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)','Tanggal','Latitude','Longitude'];
-  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',r.tanggal||'',r.lat||'',r.lng||'']);
+  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps'];
+  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'']);
   const tgl=new Date().toISOString().slice(0,10);
   if(fmt==='csv'){
     const csv=[kepala,...isi].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
@@ -599,14 +682,17 @@ function renderDashboard(){
   const terbaru=[...bidang].slice(-5).reverse();
   const stat=(cls,ic,num,lbl,sub)=>`<div class="stat-card ${cls}"><div class="top"><div><div class="lbl">${lbl}</div><div class="num">${num}</div></div><div class="ic">${ic}</div></div><div class="sub">${sub}</div></div>`;
   $('#tab-dashboard').innerHTML=`
+  <div class="hero-banner"><img src="hero.jpg" alt="" onerror="this.remove()">
+    <div class="hero-isi"><h3>SI PERETAS — Kecamatan Simpang Katis</h3>
+    <p>Sistem Pemetaan Surat Tanah Secara Elektronik · 10 desa · luas wilayah ${fmtID(LUAS_KECAMATAN_HA)} ha · penduduk ${fmtID(TOTAL_PENDUDUK)} jiwa</p></div></div>
   <div class="stats">
     ${stat('g-blue','🗺️',bidang.length,'Total Bidang Tanah',publik()?'Bidang yang sudah disetujui':'Semua bidang terdaftar')}
     ${stat('g-green','✅',disetujui,'Bidang Disetujui',publik()?'Tampil untuk publik':draft+' masih draft')}
     ${stat('g-amber','🤝',db.transaksi.length,'Transaksi',publik()?'Transaksi tercatat':'Jual-beli tercatat')}
     ${stat('g-rose','🗄️',publik()?'—':db.arsip.length,'Arsip Dokumen',publik()?'Khusus pengelola':'Dokumen tercatat')}
   </div>
-  <div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa, ${LUAS_KECAMATAN.toLocaleString('id-ID')} km²</h3>
-  <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.counterSurat.penguasaan+1)}</b>, pelepasan <b>${nomorSurat(db.counterSurat.pelepasan+1)}</b>. Luas wilayah sumber BPS 2024, rincian di menu Desa &amp; Luas Wilayah.</p></div>
+  <div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa, ${fmtID(LUAS_KECAMATAN_HA)} ha (${fmtID(LUAS_KECAMATAN_HA/100)} km²)</h3>
+  <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.counterSurat.penguasaan+1)}</b>, pelepasan <b>${nomorSurat(db.counterSurat.pelepasan+1)}</b>. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
   <div class="charts">
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div><canvas id="chartStatus" height="200" style="width:100%"></canvas></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Komposisi Jenis Alas Hak</h3><span class="badge ok">Aktif</span></div><canvas id="chartAlas" height="200" style="width:100%"></canvas></div>

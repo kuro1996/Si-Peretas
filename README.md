@@ -151,8 +151,8 @@ dengan akun dan role (roadmap tahap berikutnya).
 
 - **Desa & Luas Wilayah**: 10 desa (Simpang Katis, Katis, Terak, Teru,
   Pasir Garam, Beruas, Puput, Celuak, Pinang Sebatang, Sungkap) dengan
-  luas wilayah BPS *Kecamatan Simpang Katis Dalam Angka 2024*
-  (total 226,94 km²), grafik, persen, dan link Google Maps per desa.
+  luas wilayah data kecamatan (total 24.331 ha), penduduk, kepadatan,
+  grafik, persen, koordinat titik desa, dan link Google Maps kantor desa.
 - **Surat Penguasaan Fisik** dan **Surat Pelepasan Fisik**: penomoran
   otomatis mulai `500.17.2/0001/19.04.04/2027`, urut naik dengan counter
   sendiri per jenis (tidak dobel walau data dihapus). Input nama, NIK
@@ -170,3 +170,35 @@ dengan akun dan role (roadmap tahap berikutnya).
   gradasi biru-hijau (`icon.svg`), dipakai di login, sidebar, favicon,
   dan ikon PWA. Tampilan HP responsif dengan menu bawah yang bisa
   digeser, tanpa teks terpotong.
+
+## Update data desa, KMZ surat & gambar tampilan awal
+
+- **Total luas Kecamatan Simpang Katis: 24.331 ha** (243,31 km²),
+  total penduduk **27.238 jiwa**. Rincian per desa (luas ha / penduduk):
+  Simpang Katis 1.027/2.863, Katis 519/1.496, Terak 1.962/5.453,
+  Pasir Garam 1.070/2.861, Teru 6.839/2.772, Beruas 1.981/2.111,
+  Puput 3.813/2.642, Celuak 2.488/3.125, Pinang Sebatang 1.135/1.579,
+  Sungkap 3.497/2.336. Menu Desa menampilkan luas ha + km², penduduk,
+  kepadatan jiwa/km², persen kecamatan, dan grafik.
+  ⚠️ Koreksi data: daftar awal tertulis "Desa Celuak" dua kali; baris
+  ke-10 dicatat sebagai **Desa Sungkap 3.497 ha, penduduk 2.336** agar
+  jumlah 10 desa pas 24.331 ha. Ganti angka ini bila data resmi berbeda.
+- **Titik kantor desa**: tiap desa diisi koordinat titik desa
+  (perkiraan kantor desa, sumber Wikipedia/Wikidata) dengan label jujur
+  tersebut, plus tombol Google Maps pencarian "Kantor Desa …" dan
+  tombol titik desa. Koordinat kantor persis belum terverifikasi —
+  perbarui bila sudah ada titik GPS kantor desa yang pasti.
+- **SPPFBT & SPPPFBT upload KMZ**: form Surat Penguasaan Fisik
+  (SPPFBT) dan Surat Pelepasan Fisik (SPPPFBT) punya kolom file titik
+  koordinat `.kmz` (juga menerima `.kml`). Titik & poligon dibaca
+  otomatis, tersimpan di data surat, latitude/longitude terisi dari
+  titik pertama bila kosong, ada tombol **Lihat Peta** (embed Google
+  Maps + daftar titik) dan **Buka di Google Maps**. Rekap dan file
+  download CSV/Excel ikut memuat koordinat, nama file KMZ/KML, dan
+  link Google Maps. Embed Google Maps menampilkan titik; garis
+  poligon tersimpan di data dan daftar titiknya ditampilkan.
+- **Gambar tampilan awal (hero)**: letakkan file bernama **`hero.jpg`**
+  di root repo untuk menjadi latar layar login dan banner Dashboard.
+  Bila file belum ada, tampilan memakai fallback gradasi biru + logo.
+  Mengganti gambar cukup menimpa `hero.jpg` (disarankan landscape,
+  lebar ±1600px, ukuran file kecil agar cepat dibuka).

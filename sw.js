@@ -7,7 +7,7 @@
      tetap tampil offline. Tile yang belum pernah dibuka butuh internet.
    - Library CDN (Leaflet/JSZip): stale-while-revalidate. */
 
-const VERSI = 'v2';
+const VERSI = 'v3';
 const CACHE_SHELL = 'pertanahan-shell-' + VERSI;
 const CACHE_TILE = 'pertanahan-tile-osm-' + VERSI;
 const CACHE_CDN = 'pertanahan-cdn-' + VERSI;
@@ -30,6 +30,8 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const shell = await caches.open(CACHE_SHELL);
     await shell.addAll(SHELL);
+    // hero.jpg opsional (gambar tampilan awal): tidak menggagalkan install bila belum ada.
+    await Promise.allSettled(['./hero.jpg'].map(url => shell.add(url)));
     // CDN bersifat pelengkap: kegagalan satu file tidak menggagalkan install.
     const cdn = await caches.open(CACHE_CDN);
     await Promise.allSettled(CDN.map(url => cdn.add(url)));
