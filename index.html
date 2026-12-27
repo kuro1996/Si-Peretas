@@ -74,9 +74,9 @@ button.act:hover,.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#1
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
 .modal-box{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:22px;box-shadow:0 25px 60px rgba(0,0,0,.3)}
 /* Layar login */
-/* Tampilan awal/login: gambar hero.jpg di root repo (opsional, mudah diganti).
-   Bila hero.jpg belum ada, fallback gradasi biru tetap tampil. */
-#login-overlay{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,rgba(30,58,138,.82) 0%,rgba(37,99,235,.78) 50%,rgba(59,130,246,.72) 100%),url('hero.jpg') center/cover no-repeat,linear-gradient(135deg,#1e3a8a,#2563eb 50%,#3b82f6);display:flex;align-items:center;justify-content:center;padding:18px}
+/* Tampilan awal/login: gambar hero.svg di root repo (opsional, mudah diganti).
+   Bila hero.svg belum ada, fallback gradasi biru tetap tampil. */
+#login-overlay{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,rgba(30,58,138,.82) 0%,rgba(37,99,235,.78) 50%,rgba(59,130,246,.72) 100%),url('hero.svg') center/cover no-repeat,linear-gradient(135deg,#1e3a8a,#2563eb 50%,#3b82f6);display:flex;align-items:center;justify-content:center;padding:18px}
 .hero-banner{position:relative;overflow:hidden;border-radius:16px;margin-bottom:24px;min-height:170px;background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0ea5e9);color:#fff;display:flex;align-items:flex-end}
 .hero-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-banner .hero-isi{position:relative;padding:22px 24px;background:linear-gradient(0deg,rgba(15,23,42,.72),rgba(15,23,42,0));width:100%}
@@ -682,7 +682,7 @@ function renderDashboard(){
   const terbaru=[...bidang].slice(-5).reverse();
   const stat=(cls,ic,num,lbl,sub)=>`<div class="stat-card ${cls}"><div class="top"><div><div class="lbl">${lbl}</div><div class="num">${num}</div></div><div class="ic">${ic}</div></div><div class="sub">${sub}</div></div>`;
   $('#tab-dashboard').innerHTML=`
-  <div class="hero-banner"><img src="hero.jpg" alt="" onerror="this.remove()">
+  <div class="hero-banner"><img src="hero.svg" alt="" onerror="this.remove()">
     <div class="hero-isi"><h3>SI PERETAS — Kecamatan Simpang Katis</h3>
     <p>Sistem Pemetaan Surat Tanah Secara Elektronik · 10 desa · luas wilayah ${fmtID(LUAS_KECAMATAN_HA)} ha · penduduk ${fmtID(TOTAL_PENDUDUK)} jiwa</p></div></div>
   <div class="stats">

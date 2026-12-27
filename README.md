@@ -197,8 +197,8 @@ dengan akun dan role (roadmap tahap berikutnya).
   download CSV/Excel ikut memuat koordinat, nama file KMZ/KML, dan
   link Google Maps. Embed Google Maps menampilkan titik; garis
   poligon tersimpan di data dan daftar titiknya ditampilkan.
-- **Gambar tampilan awal (hero)**: letakkan file bernama **`hero.jpg`**
+- **Gambar tampilan awal (hero)**: letakkan file bernama **`hero.svg`**
   di root repo untuk menjadi latar layar login dan banner Dashboard.
   Bila file belum ada, tampilan memakai fallback gradasi biru + logo.
-  Mengganti gambar cukup menimpa `hero.jpg` (disarankan landscape,
+  Mengganti gambar cukup menimpa `hero.svg` (disarankan landscape,
   lebar ±1600px, ukuran file kecil agar cepat dibuka).
