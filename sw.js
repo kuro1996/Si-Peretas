@@ -7,7 +7,7 @@
      tetap tampil offline. Tile yang belum pernah dibuka butuh internet.
    - Library CDN (Leaflet): stale-while-revalidate. */
 
-const VERSI = 'v10';
+const VERSI = 'v11';
 const CACHE_SHELL = 'pertanahan-shell-' + VERSI;
 const CACHE_TILE = 'pertanahan-tile-osm-' + VERSI;
 const CACHE_CDN = 'pertanahan-cdn-' + VERSI;
@@ -17,7 +17,7 @@ const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg',
+  './logo-siperetas-v2.svg',
   './leaflet.css',
   './leaflet.js',
   './icons/dashboard.svg','./icons/desa.svg','./icons/penguasaan.svg',

@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SI PERETAS">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="logo-siperetas-v2.svg?v=20261227b" type="image/svg+xml">
+<link rel="apple-touch-icon" href="logo-siperetas-v2.svg?v=20261227b">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -322,17 +322,18 @@ nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba
   .stats{grid-template-columns:1fr}
 }
 
-/* Logo emblem SI-PERETAS */
-.brand .logo,.login-card .logo{background:#fff;border-radius:50%}
-.brand .logo img,.login-card .logo img{object-fit:cover}
-.login-card .logo{width:150px;height:150px}
-@media(max-width:1024px){.brand .logo{width:62px;height:62px;flex-basis:62px}.login-card .logo{width:132px;height:132px}}
+/* Logo emblem SI-PERETAS v2 (file baru anti-cache, tampil utuh tidak terpotong) */
+.brand .logo,.login-card .logo{background:#fff;border-radius:18%;padding:2px}
+.brand .logo img,.login-card .logo img{object-fit:contain}
+.brand .logo{width:76px;height:76px;flex-basis:76px}
+.login-card .logo{width:176px;height:176px}
+@media(max-width:1024px){.brand .logo{width:68px;height:68px;flex-basis:68px}.login-card .logo{width:156px;height:156px}}
 </style>
 </head>
 <body>
 <div class="layout">
 <aside>
-  <div class="brand"><div class="logo"><img src="icon.svg" alt="Logo SI PERETAS"></div>
+  <div class="brand"><div class="logo"><img src="logo-siperetas-v2.svg?v=20261227b" alt="Logo SI PERETAS"></div>
     <div><h1>SI PERETAS</h1><small>Sistem Informasi Pemetaan Surat Tanah Secara Elektronik</small><span class="chip">KEC. SIMPANG KATIS</span></div></div>
   <nav id="tabs"></nav>
   <div class="side-foot">
@@ -406,7 +407,7 @@ nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba
 
 <div id="login-overlay" class="hide">
   <form class="login-card fade-in" id="f-login">
-    <div class="logo"><img src="icon.svg" alt="Logo SI PERETAS"></div>
+    <div class="logo"><img src="logo-siperetas-v2.svg?v=20261227b" alt="Logo SI PERETAS"></div>
     <h1>SI PERETAS</h1>
     <p id="login-sub">Sistem Informasi Pemetaan Surat Tanah Secara Elektronik<br>Kecamatan Simpang Katis · Kabupaten Bangka Tengah</p>
     <div class="login-fitur"><span>🗺️ Peta &amp; KMZ</span><span>📜 Surat Otomatis</span><span>📑 Rekap</span><span>📴 Offline</span></div>
@@ -1480,7 +1481,7 @@ $('#tgl-hari-ini').textContent=new Date().toLocaleDateString('id-ID',{weekday:'l
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261227b').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
