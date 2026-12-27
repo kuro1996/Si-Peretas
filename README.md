@@ -1,4 +1,4 @@
-# 🌍 SI PERETAS — Sistem Pemetaan Surat Tanah Secara Elektronik
+# 🌍 SI PERETAS — Sistem Informasi Pemetaan Surat Tanah Secara Elektronik
 
 Aplikasi administrasi pertanahan modern yang jalan langsung di browser —
 gratis, tanpa server, tanpa API key. Cocok di-hosting di **GitHub Pages**
