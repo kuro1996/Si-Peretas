@@ -504,6 +504,96 @@ nav{flex:0 1 auto;min-height:0;overflow-y:auto}
   aside{height:auto;max-height:100dvh}
   nav{flex:0 1 auto}
 }
+
+/* ===== Perbaikan dashboard & pencarian global (2026-12-27) ===== */
+header{overflow:visible}
+.global-search{position:relative;z-index:60;flex:1 1 330px;max-width:430px;min-width:min(100%,250px)}
+.global-search-box{display:flex;align-items:center;gap:9px;padding:5px 7px 5px 15px;border-radius:99px;
+  background:rgba(255,255,255,.96);border:1px solid rgba(191,219,254,.95);
+  box-shadow:0 14px 30px rgba(2,12,40,.32),inset 0 1px 0 #fff}
+.global-search-box .ic{font-size:16px;flex:0 0 auto}
+.global-search input{flex:1;min-width:0;border:none;background:transparent;color:#0f2a5c;
+  font-family:inherit;font-size:13.5px;font-weight:600;padding:7px 0;outline:none;box-shadow:none}
+.global-search input::placeholder{color:#64748b;font-weight:500}
+.global-search kbd{flex:0 0 auto;padding:4px 8px;border-radius:99px;background:#dbeafe;color:#1d4ed8;
+  font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.4px}
+.search-results{position:absolute;top:calc(100% + 10px);left:0;right:0;max-height:min(430px,70dvh);overflow:auto;
+  padding:8px;border-radius:20px;background:rgba(255,255,255,.98);border:1px solid #bfdbfe;
+  box-shadow:0 28px 65px rgba(2,12,40,.38);backdrop-filter:blur(16px)}
+.search-results.hide{display:none}
+.search-head{padding:7px 10px 8px;color:#64748b;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.search-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:0;border-radius:15px;
+  background:transparent;color:#0f2a5c;text-align:left;font-family:inherit;cursor:pointer}
+.search-item:hover,.search-item:focus-visible{background:linear-gradient(90deg,#eff6ff,#ecfeff);outline:none}
+.search-item img{width:42px;height:39px;flex:0 0 42px;object-fit:cover;border-radius:12px;
+  box-shadow:0 8px 18px rgba(15,42,92,.22)}
+.search-item .isi{min-width:0;flex:1}
+.search-item b{display:block;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.search-item small{display:block;margin-top:2px;color:#64748b;font-size:11.5px;line-height:1.35;overflow-wrap:anywhere}
+.search-jenis{flex:0 0 auto;padding:4px 8px;border-radius:99px;background:#e0f2fe;color:#0369a1;
+  font-size:10px;font-weight:800;white-space:nowrap}
+.search-empty{padding:22px 16px;text-align:center;color:#64748b}
+.search-empty img{width:72px;height:67px;object-fit:cover;border-radius:19px;margin-bottom:8px;
+  box-shadow:0 14px 28px rgba(15,42,92,.22)}
+.search-empty b{display:block;color:#0f2a5c;margin-bottom:3px}
+nav button .nav-label{width:auto!important;height:auto!important;min-width:0;flex:1 1 auto!important;background:transparent!important;box-shadow:none!important;overflow-wrap:break-word;word-break:normal;hyphens:none;line-height:1.18;text-align:left}
+.empty-state{position:relative;overflow:hidden;min-height:200px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:26px 20px;border-radius:19px;
+  background:
+    radial-gradient(330px 180px at 50% -35%,rgba(56,189,248,.30),transparent 65%),
+    repeating-radial-gradient(circle at 50% 125%,rgba(37,99,235,.10) 0 1px,transparent 1px 28px),
+    linear-gradient(145deg,#eff6ff,#ecfeff 58%,#f0fdfa);
+  border:1px dashed #93c5fd}
+.empty-state img{width:92px;height:85px;object-fit:cover;border-radius:24px;
+  box-shadow:0 18px 36px rgba(15,42,92,.28),0 0 0 1px rgba(255,255,255,.8)}
+.empty-state h4{margin:15px 0 5px;color:#0f2a5c;font-size:16px}
+.empty-state p{max-width:430px;margin:0;color:#64748b;font-size:12.5px;line-height:1.55}
+.empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:17px}
+.empty-actions button{border:0;border-radius:99px;padding:11px 17px;font-family:inherit;font-size:13px;font-weight:800;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9);box-shadow:0 12px 24px rgba(37,99,235,.30)}
+.empty-actions button.kmz{background:linear-gradient(135deg,#059669,#14b8a6);box-shadow:0 12px 24px rgba(5,150,105,.30)}
+.empty-actions button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.desa-mini-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-top:14px}
+.desa-mini{position:relative;overflow:hidden;display:block;width:100%;padding:13px;border:1px solid #dbeafe;
+  border-radius:18px;background:linear-gradient(150deg,#fff,#eff6ff);color:#0f2a5c;text-align:left;
+  font-family:inherit;cursor:pointer;box-shadow:0 10px 24px rgba(30,64,175,.08);transition:.2s}
+.desa-mini::before{content:'';position:absolute;inset:0;background:
+  repeating-radial-gradient(circle at 105% -20%,rgba(37,99,235,.12) 0 1px,transparent 1px 24px);pointer-events:none}
+.desa-mini:hover{transform:translateY(-3px);border-color:#7dd3fc;box-shadow:0 17px 32px rgba(14,116,233,.18)}
+.desa-mini>*{position:relative}
+.desa-mini-top{display:flex;align-items:center;gap:7px;min-width:0}
+.desa-mini img{width:38px;height:35px;flex:0 0 38px;object-fit:cover;border-radius:11px;
+  box-shadow:0 8px 17px rgba(15,42,92,.22)}
+.desa-mini b{min-width:0;font-size:13px;line-height:1.25;overflow-wrap:break-word}
+.desa-mini-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+.desa-mini-meta span{padding:7px 8px;border-radius:11px;background:rgba(255,255,255,.78);
+  border:1px solid rgba(191,219,254,.75);color:#475569;font-size:10.5px;line-height:1.35}
+.desa-mini-meta strong{display:block;color:#0f2a5c;font-size:12.5px}
+.desa-mini-bar{height:6px;margin-top:10px;border-radius:99px;background:#dbeafe;overflow:hidden}
+.desa-mini-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#14b8a6)}
+@media(max-width:1180px){.desa-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1024px){
+  .global-search{order:2;flex:1 1 100%;max-width:none}
+  #status-jaringan{order:3}
+  .search-results{max-height:min(390px,62dvh)}
+  .desa-mini-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .desa-mini{padding:11px;border-radius:16px}
+  .desa-mini img{width:30px;height:28px;flex-basis:30px;border-radius:9px}
+  .desa-mini b{font-size:11.5px;letter-spacing:-.15px}
+  nav button .nav-label{font-size:10px}
+}
+@media(max-width:560px){
+  aside{width:116px;flex-basis:116px;max-width:116px}
+  .wrap{max-width:calc(100vw - 116px)}
+  nav button{gap:5px;padding:5px 4px}
+  nav button span:first-child{width:25px;height:23px;flex-basis:25px}
+  nav button span:first-child img{width:25px;height:23px}
+  nav button .nav-label{font-size:9.8px;letter-spacing:-.1px}
+  .global-search kbd{display:none}
+  .empty-state{min-height:190px;padding:22px 14px}
+  .empty-state img{width:80px;height:74px}
+  .desa-mini-meta{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -522,6 +612,12 @@ nav{flex:0 1 auto;min-height:0;overflow-y:auto}
 <header>
   <div class="head-kiri"><div class="head-ikon"><img id="ikon-halaman" src="icons/dashboard.svg" alt=""></div>
     <div class="head-teks"><h2 id="judul-halaman">Dashboard</h2><small>Pertanahan Kecamatan Simpang Katis — 10 desa, surat, peta &amp; rekap</small></div></div>
+  <div class="global-search noprint" id="pencarian-global">
+    <div class="global-search-box"><span class="ic">🔎</span>
+      <input id="cari-global" type="search" autocomplete="off" placeholder="Cari bidang, surat, desa…" aria-label="Pencarian global SI PERETAS" aria-controls="hasil-cari-global" aria-expanded="false">
+      <kbd>GLOBAL</kbd></div>
+    <div id="hasil-cari-global" class="search-results hide" role="listbox" aria-label="Hasil pencarian global"></div>
+  </div>
   <div id="status-jaringan" aria-live="polite"><span class="chip chip-tgl">📅 <span id="tgl-hari-ini"></span><span class="chip-jam" id="jam-sekarang" title="Jam sekarang (WIB perangkat)">--:--:--</span></span>
     <span class="chip chip-net"><span id="dot-jaringan" class="dot"></span> <b id="teks-jaringan">Memeriksa…</b></span>
     <span id="teks-sinkron" class="chip chip-sinkron"></span>
@@ -694,8 +790,26 @@ function audit(entitas,aksi,detail){
   queueMicrotask(sinkronkanOutbox);
 }
 const TABS=[['dashboard','dashboard','Dashboard'],['desa','desa','Desa & Luas Wilayah'],['penguasaan','penguasaan','Surat Penguasaan'],['pelepasan','pelepasan','Surat Pelepasan'],['rekap','rekap','Rekap'],['bidang','bidang','Bidang Tanah'],['pihak','pihak','Penjual/Pembeli'],['transaksi','transaksi','Transaksi'],['peta','peta','Peta'],['arsip','arsip','Arsip'],['riwayat','riwayat','Riwayat']];
-$('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}"><span><img src="icons/${ic}.svg" alt="" loading="lazy"></span>${l}</button>`).join('');
+$('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}" title="${l}"><span><img src="icons/${ic}.svg" alt="" loading="lazy"></span><span class="nav-label">${l}</span></button>`).join('');
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');const tabAktif=TABS.find(t=>t[0]===b.dataset.t);$('#judul-halaman').textContent=tabAktif[2];const ikonHalaman=$('#ikon-halaman');if(ikonHalaman)ikonHalaman.src='icons/'+tabAktif[1]+'.svg';if(b.dataset.t==='peta'&&map)[60,300,700].forEach(ms=>setTimeout(()=>{map.invalidateSize();if(kmzAktif&&ms===300){const bb=batasFitur(kmzAktif.fitur);if(bb)map.fitBounds(bb,{padding:[70,25]});}},ms));render();});
+
+window.bukaTab=k=>{
+  const b=document.querySelector(`#tabs button[data-t="${k}"]`);
+  if(b)b.click();
+};
+window.aksiCepatDashboard=jenis=>{
+  if(jenis==='bidang'){
+    if(publik()){tampilLogin();return;}
+    bukaTab('bidang');
+    setTimeout(()=>{const i=document.querySelector('#f-bidang input[name="nama"]');if(i)i.focus();},80);
+    return;
+  }
+  if(jenis==='kmz'){
+    bukaTab('peta');
+    const input=$('#imp');
+    if(input)input.click();
+  }
+};
 function setMode(v){$('#mode').value=v;$('#mode-mobile').value=v;}
 function mintaMode(v){
   if(v==='pengelola'&&sessionStorage.getItem('ap-login')!=='1'){setMode('publik');tampilLogin();render();return;}
@@ -1550,15 +1664,28 @@ function renderDashboard(){
     ${stat('g-rose','arsip',publik()?'—':db.arsip.length,'Arsip Dokumen',publik()?'Khusus pengelola':'Dokumen tercatat')}
   </div>
   <div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa, ${fmtID(LUAS_KECAMATAN_HA)} ha (${fmtID(LUAS_KECAMATAN_HA/100)} km²)</h3>
+  <div class="desa-mini-grid" aria-label="Ringkasan 10 desa">
+    ${DESA.map(d=>`<button type="button" class="desa-mini" onclick="bukaTab('desa')" title="Buka rincian Desa ${esc(d.nama)}">
+      <span class="desa-mini-top"><img src="icons/desa.svg" alt="" loading="lazy"><b>${esc(d.nama)}</b></span>
+      <span class="desa-mini-meta"><span>Luas<strong>${fmtID(d.luasHa)} ha</strong></span><span>Penduduk<strong>${fmtID(d.penduduk)} jiwa</strong></span></span>
+      <span class="desa-mini-bar"><i style="width:${Math.max(5,Math.round(d.luasHa/Math.max(...DESA.map(x=>x.luasHa))*100))}%"></i></span>
+    </button>`).join('')}
+  </div>
   <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.nomorTerkunci.penguasaan||db.counterSurat.penguasaan+1)}</b>${db.nomorTerkunci.penguasaan?' (terkunci, belum disimpan)':''}, pelepasan <b>${nomorSurat(db.nomorTerkunci.pelepasan||db.counterSurat.pelepasan+1)}</b>${db.nomorTerkunci.pelepasan?' (terkunci, belum disimpan)':''}. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
   <div class="charts">
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div><canvas id="chartStatus" height="200" style="width:100%"></canvas></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Komposisi Jenis Alas Hak</h3><span class="badge ok">Aktif</span></div><canvas id="chartAlas" height="200" style="width:100%"></canvas></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div>
+      ${bidang.length?'<canvas id="chartStatus" height="200" style="width:100%"></canvas>':`<div class="empty-state"><img src="icons/bidang.svg" alt=""><h4>Belum ada data bidang</h4><p>Grafik status akan muncul otomatis setelah bidang tanah pertama ditambahkan atau diimpor dari KMZ.</p></div>`}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Komposisi Jenis Alas Hak</h3><span class="badge ok">Aktif</span></div>
+      ${bidang.length?'<canvas id="chartAlas" height="200" style="width:100%"></canvas>':`<div class="empty-state"><img src="icons/penguasaan.svg" alt=""><h4>Belum ada alas hak tercatat</h4><p>Komposisi SHM, girik, SKT, dan jenis alas hak lain akan tampil di sini setelah data bidang terisi.</p></div>`}</div>
   </div>
   <div class="card"><h3>Bidang Tanah Terbaru</h3>
-    <div class="tbl"><table><tr><th>Nama</th><th>Lokasi</th><th>Luas</th><th>Alas hak</th><th>Status</th></tr>
-    ${terbaru.map(b=>`<tr><td><b>${esc(b.nama)}</b></td><td>${esc([b.desa,b.kecamatan,b.kabupaten].filter(Boolean).join(', '))}</td><td>${esc(b.luas||'-')} m²</td><td>${esc(b.jenisAlasHak||'-')}</td><td><span class="badge ${b.status==='disetujui'?'ok':'draft'}">${esc(b.status)}</span></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Belum ada bidang. Tambahkan lewat menu Bidang Tanah atau impor KMZ di menu Peta.</td></tr>'}
-    </table></div></div>`;
+    ${terbaru.length?`<div class="tbl"><table><tr><th>Nama</th><th>Lokasi</th><th>Luas</th><th>Alas hak</th><th>Status</th></tr>
+    ${terbaru.map(b=>`<tr><td><b>${esc(b.nama)}</b></td><td>${esc([b.desa,b.kecamatan,b.kabupaten].filter(Boolean).join(', '))}</td><td>${esc(b.luas||'-')} m²</td><td>${esc(b.jenisAlasHak||'-')}</td><td><span class="badge ${b.status==='disetujui'?'ok':'draft'}">${esc(b.status)}</span></td></tr>`).join('')}
+    </table></div>`:`<div class="empty-state"><img src="icons/peta.svg" alt=""><h4>Belum ada bidang tanah</h4>
+      <p>Mulai dari input bidang manual atau upload file KMZ/KML. Titik, garis, dan poligon KMZ akan terbaca di satu peta satelit dan tersimpan otomatis.</p>
+      <div class="empty-actions"><button type="button" onclick="aksiCepatDashboard('bidang')">＋ Tambah Bidang</button>
+      <button type="button" class="kmz" onclick="aksiCepatDashboard('kmz')">📂 Upload KMZ</button></div></div>`}
+  </div>`;
   // Grafik canvas ala Chart.js referensi, digambar manual agar offline
   const cs=$('#chartStatus');if(cs){const x=cs.getContext('2d');cs.width=cs.clientWidth*2;cs.height=400;x.scale(2,2);
     const W=cs.clientWidth,H=200,data=publik()?[['Disetujui',disetujui,'#10b981']]:[['Disetujui',disetujui,'#10b981'],['Draft',draft,'#f59e0b']];
@@ -1578,6 +1705,78 @@ function renderDashboard(){
 
 }
 
+
+
+/* ---------- Pencarian global header ---------- */
+function indeksPencarianGlobal(){
+  const hasil=[];
+  const tambah=(jenis,ikon,judul,detail,tab,kata)=>hasil.push({jenis,ikon,judul,detail,tab,
+    cari:[judul,detail,...(kata||[])].filter(Boolean).join(' ').toLowerCase()});
+  DESA.forEach(d=>tambah('Desa','desa','Desa '+d.nama,
+    fmtID(d.luasHa)+' ha · '+fmtID(d.penduduk)+' jiwa','desa',
+    [d.nama,'simpang katis',d.luasHa,d.penduduk]));
+  db.bidang.filter(b=>!publik()||b.status==='disetujui').forEach(b=>tambah(
+    'Bidang','bidang',b.nama||'Bidang tanpa nama',
+    [b.desa,b.kecamatan,b.jenisAlasHak,b.luas?b.luas+' m²':'',b.status].filter(Boolean).join(' · '),
+    'bidang',[b.kode,b.desa,b.kecamatan,b.kabupaten,b.jenisAlasHak,publik()?'':b.nomorAlasHak,b.status]));
+  [['suratPenguasaan','penguasaan','Surat Penguasaan','SPPFBT'],
+   ['suratPelepasan','pelepasan','Surat Pelepasan','SPPPFBT']].forEach(([kol,tab,label,singkat])=>{
+    db[kol].forEach(x=>tambah(label,tab,(x.nomor||singkat)+' — '+(x.nama||'Tanpa nama'),
+      [singkat,x.desa,x.asalTanah,x.tanggal].filter(Boolean).join(' · '),tab,
+      [x.nomor,x.nama,x.desa,x.asalTanah,x.tanggal,publik()?'':x.nik,publik()?'':x.alamat,x.kmzNama]));
+  });
+  db.transaksi.forEach(t=>{
+    const b=db.bidang.find(x=>x.id===t.bidangId)||{};
+    tambah('Transaksi','transaksi',namaBidang(t.bidangId),
+      [t.tanggal,b.desa,publik()?'':(namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId))].filter(Boolean).join(' · '),
+      'transaksi',[t.tanggal,b.nama,b.desa,publik()?'':t.nomorAkta,publik()?'':namaPihak(t.penjualId),
+        publik()?'':namaPihak(t.pembeliId),publik()?'':t.pejabat]);
+  });
+  return hasil;
+}
+function tutupHasilCariGlobal(){
+  const box=$('#hasil-cari-global'),input=$('#cari-global');
+  if(box)box.classList.add('hide');
+  if(input)input.setAttribute('aria-expanded','false');
+}
+function tampilHasilCariGlobal(){
+  const input=$('#cari-global'),box=$('#hasil-cari-global');
+  if(!input||!box)return;
+  const q=input.value.trim().toLowerCase();
+  if(q.length<2){tutupHasilCariGlobal();return;}
+  const kata=q.split(/\s+/).filter(Boolean);
+  const cocok=indeksPencarianGlobal()
+    .filter(x=>kata.every(k=>x.cari.includes(k)))
+    .slice(0,14);
+  box.innerHTML='<div class="search-head">'+(cocok.length?cocok.length+' hasil untuk “'+esc(input.value.trim())+'”':'Tidak ada hasil')+'</div>'
+    +(cocok.length?cocok.map(x=>`<button type="button" class="search-item" role="option" data-tab="${esc(x.tab)}">
+        <img src="icons/${esc(x.ikon)}.svg" alt="" loading="lazy">
+        <span class="isi"><b>${esc(x.judul)}</b><small>${esc(x.detail||x.jenis)}</small></span>
+        <span class="search-jenis">${esc(x.jenis)}</span></button>`).join('')
+      :`<div class="search-empty"><img src="icons/peta.svg" alt=""><b>Belum ketemu</b>Coba nama desa, nomor surat, nama bidang, atau tanggal transaksi.</div>`);
+  box.classList.remove('hide');
+  input.setAttribute('aria-expanded','true');
+  box.querySelectorAll('.search-item').forEach(btn=>btn.onclick=()=>{
+    bukaTab(btn.dataset.tab);
+    tutupHasilCariGlobal();
+    input.blur();
+  });
+}
+const inputCariGlobal=$('#cari-global');
+if(inputCariGlobal){
+  inputCariGlobal.addEventListener('input',tampilHasilCariGlobal);
+  inputCariGlobal.addEventListener('focus',tampilHasilCariGlobal);
+  inputCariGlobal.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){tutupHasilCariGlobal();inputCariGlobal.blur();}
+    if(e.key==='Enter'){
+      const pertama=$('#hasil-cari-global .search-item');
+      if(pertama){e.preventDefault();pertama.click();}
+    }
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#pencarian-global'))tutupHasilCariGlobal();
+  });
+}
 
 function render(){renderAuth();renderDashboard();renderDesa();renderSurat('penguasaan');renderSurat('pelepasan');renderRekap();gambarPeta();renderBidang();renderPihak();renderTransaksi();renderArsip();renderRiwayat();perbaruiStatus();}
 
@@ -1664,7 +1863,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261227i').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261227j').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
