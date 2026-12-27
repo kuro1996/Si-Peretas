@@ -434,6 +434,8 @@ let db=JSON.parse(localStorage.getItem(KEY)||'{"bidang":[],"pihak":[],"transaksi
 ['bidang','pihak','transaksi','arsip','audit','outbox','suratPenguasaan','suratPelepasan'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});
 if(!db.counterSurat||typeof db.counterSurat!=='object')db.counterSurat={penguasaan:0,pelepasan:0};
 ['penguasaan','pelepasan'].forEach(k=>{if(!Number.isFinite(db.counterSurat[k]))db.counterSurat[k]=0;});
+if(!db.nomorTerkunci||typeof db.nomorTerkunci!=='object')db.nomorTerkunci={penguasaan:null,pelepasan:null};
+['penguasaan','pelepasan'].forEach(k=>{if(!Number.isFinite(db.nomorTerkunci[k])||db.nomorTerkunci[k]<=db.counterSurat[k])db.nomorTerkunci[k]=null;});
 /* 10 desa Kecamatan Simpang Katis — luas (ha) & penduduk dari data kecamatan.
    Total luas kecamatan 24.331 ha. Catatan: daftar awal tertulis "Celuak" dua kali;
    baris ke-10 adalah Desa Sungkap (3.497 ha, penduduk 2.336) agar total pas 24.331 ha.
@@ -661,6 +663,7 @@ window.backup=()=>unduh(new Blob([JSON.stringify(db,null,2)],{type:'application/
 window.pulihkanBackup=async inp=>{db=JSON.parse(await inp.files[0].text());
   ['bidang','pihak','transaksi','arsip','audit','outbox','suratPenguasaan','suratPelepasan'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[];});
   if(!db.counterSurat)db.counterSurat={penguasaan:db.suratPenguasaan.length,pelepasan:db.suratPelepasan.length};
+  if(!db.nomorTerkunci||typeof db.nomorTerkunci!=='object')db.nomorTerkunci={penguasaan:null,pelepasan:null};
   audit('backup','pulihkan','dari file JSON');simpan();render();alert('Backup dipulihkan.');};
 window.hapus=(kol,id)=>{if(!confirm('Hapus data ini?'))return;db[kol]=db[kol].filter(x=>x.id!==id);audit(kol,'hapus',id);simpan();render();};
 
@@ -1160,14 +1163,50 @@ const JENIS_SURAT={
   pelepasan:{kol:'suratPelepasan',label:'Surat Pernyataan Penguasaan Pelepasan Fisik Bidang Tanah (SPPPFBT)',tab:'tab-pelepasan'}
 };
 const nomorSurat=n=>'500.17.2/'+String(n).padStart(4,'0')+'/19.04.04/2027';
+/* Alur nomor: klik Auto dulu -> nomor berikutnya terkunci & tersimpan
+   (db.nomorTerkunci, tetap ada setelah reload, tidak bisa diambil dobel)
+   -> isi form -> Simpan memakai nomor terkunci itu.
+   Batal: tombol Lepas mengembalikan nomor agar bisa di-Auto lagi.
+   Edit surat lama: nomor tidak berubah, Auto nonaktif. */
+function seqBerikutnya(jenis){
+  const {kol}=JENIS_SURAT[jenis];
+  let n=Math.max(db.counterSurat[jenis]+1,1);
+  while(db[kol].some(x=>x.nomor===nomorSurat(n)))n++;
+  return n;
+}
+window.autoNomorSurat=jenis=>{
+  const f=$('#f-'+jenis);if(!f)return;
+  if(f.elements.id.value)return alert('Sedang mengubah surat lama: nomor tidak berubah.');
+  if(!db.nomorTerkunci[jenis]){db.nomorTerkunci[jenis]=seqBerikutnya(jenis);simpan();
+    audit(JENIS_SURAT[jenis].kol,'auto-nomor',nomorSurat(db.nomorTerkunci[jenis]));simpan();}
+  f.elements.nomor.value=nomorSurat(db.nomorTerkunci[jenis]);
+  const st=$('#nomor-status-'+jenis);
+  if(st)st.innerHTML='🔒 Nomor <b>'+nomorSurat(db.nomorTerkunci[jenis])+'</b> terkunci untuk surat ini. Isi data lalu klik Simpan. Nomor tetap tersimpan walau halaman ditutup/dimuat ulang.';
+  const lepas=$('#lepas-nomor-'+jenis);if(lepas)lepas.style.display='';
+  f.elements.nama.focus();
+};
+window.lepasNomorSurat=jenis=>{
+  const f=$('#f-'+jenis);if(!f||f.elements.id.value)return;
+  if(db.nomorTerkunci[jenis]&&!confirm('Lepas nomor '+nomorSurat(db.nomorTerkunci[jenis])+'? Nomor ini bisa diambil lagi dengan tombol Auto.'))return;
+  db.nomorTerkunci[jenis]=null;simpan();render();
+};
+window.batalFormSurat=jenis=>{render();};
 function renderSurat(jenis){
   const {kol,label,tab}=JENIS_SURAT[jenis];
   const list=db[kol];
-  const berikut=nomorSurat(db.counterSurat[jenis]+1);
+  const terkunci=db.nomorTerkunci[jenis];
+  const berikut=nomorSurat(terkunci||seqBerikutnya(jenis));
   $('#'+tab).innerHTML=`
   ${publik()?'':'<div class="card"><h3>📜 Input '+label+'</h3>'
-    +'<p class="mut">Nomor surat berikutnya otomatis: <b>'+berikut+'</b> (urut naik, tidak dobel walau data dihapus).</p>'
+    +'<p class="mut">Alur nomor: klik tombol <b>Auto</b> dulu untuk mengambil &amp; mengunci nomor, nomor tampil di kolom Nomor Surat, isi data, baru klik <b>Simpan</b>.</p>'
     +'<form id="f-'+jenis+'"><input type="hidden" name="id"><div class="grid">'
+    +'<div style="grid-column:1/-1"><label>Nomor Surat*</label><div class="row" style="flex-wrap:nowrap;gap:8px">'
+    +'<input name="nomor" readonly value="'+(terkunci?berikut:'')+'" placeholder="Klik Auto untuk mengambil nomor ('+berikut+')" style="flex:1;font-weight:700">'
+    +'<button class="act" type="button" id="auto-nomor-'+jenis+'" onclick="autoNomorSurat(\''+jenis+'\')">⚡ Auto</button>'
+    +'<button class="act" type="button" id="lepas-nomor-'+jenis+'" onclick="lepasNomorSurat(\''+jenis+'\')" style="'+(terkunci?'':'display:none')+'">↩️ Lepas</button></div>'
+    +'<p class="mut" id="nomor-status-'+jenis+'" style="margin:6px 0 0">'+(terkunci
+      ?'🔒 Nomor <b>'+berikut+'</b> terkunci untuk surat ini. Isi data lalu klik Simpan. Nomor tetap tersimpan walau halaman ditutup/dimuat ulang; klik Lepas bila batal.'
+      :'Belum ada nomor terkunci. Nomor berikutnya: <b>'+berikut+'</b> (urut naik, tidak dobel walau data dihapus).')+'</p></div>'
     +'<div><label>Nama*</label><input name="nama" required></div>'
     +'<div><label>NIK* (16 digit)</label><input name="nik" required inputmode="numeric" maxlength="16"></div>'
     +'<div><label>Alamat*</label><input name="alamat" required></div>'
@@ -1180,7 +1219,8 @@ function renderSurat(jenis){
     +'<div><label>File titik koordinat (.kmz / .kml)</label><input type="file" name="fileKmz" accept=".kmz,.kml" onchange="pratinjauKmzSurat(this,\''+jenis+'\')"></div>'
     +'</div><p class="mut" id="kmz-status-'+jenis+'">Upload file .kmz/.kml: semua titik, garis, poligon &amp; folder terbaca seperti Google Earth, preview peta satelit langsung muncul, dan file tersimpan otomatis di perangkat. Latitude/longitude manual/GPS boleh dikosongkan bila file KMZ diisi.</p>'
     +'<div class="row" style="margin-top:10px"><button class="act" type="button" onclick="gpsKeForm(this)">🛰️ Ambil Lokasi GPS</button>'
-    +'<button class="act" type="submit">💾 Simpan &amp; beri nomor otomatis</button></div></form></div>'}
+    +'<button class="act" type="submit">💾 Simpan</button>'
+    +'<button class="act" type="button" onclick="batalFormSurat(\''+jenis+'\')">✖ Batal</button></div></form></div>'}
   <div class="card"><h3>${label} (${list.length})</h3><div class="tbl"><table>
   <tr><th>Nomor Surat</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah</th><th>Desa</th><th>Luas</th><th>Tanggal</th><th>Lokasi</th><th></th></tr>
   ${list.map(x=>`<tr><td><b>${esc(x.nomor)}</b></td><td>${esc(x.nama)}</td><td>${maskNIK(x.nik)}</td>${publik()?'':'<td>'+esc(x.alamat)+'</td>'}
@@ -1192,7 +1232,8 @@ function renderSurat(jenis){
   </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
-    const fileKmz=f.elements.fileKmz?.files?.[0];delete d.fileKmz;
+    const fileKmz=f.elements.fileKmz?.files?.[0];delete d.fileKmz;delete d.nomor;
+    if(!d.id&&!db.nomorTerkunci[jenis]){alert('Klik tombol Auto dulu untuk mengambil nomor surat, baru klik Simpan.');const b=$('#auto-nomor-'+jenis);if(b)b.focus();return;}
     if(fileKmz&&fileKmz.size){
       try{
         const hasil=(pendingKmzSurat[jenis]&&pendingKmzSurat[jenis].record.name===fileKmz.name)
@@ -1206,14 +1247,23 @@ function renderSurat(jenis){
     if(d.id){const x=list.find(y=>y.id===d.id);const nomor=x.nomor;
       if(!d.kmzNama){d.kmzId=x.kmzId;d.kmzNama=x.kmzNama;d.kmzTitik=x.kmzTitik;d.kmzPoligon=x.kmzPoligon;}
       Object.assign(x,d,{nomor});audit(kol,'ubah',nomor+' '+d.nama);}
-    else{db.counterSurat[jenis]++;d.id=uid();d.nomor=nomorSurat(db.counterSurat[jenis]);
+    else{const seq=db.nomorTerkunci[jenis];
+      if(list.some(x=>x.nomor===nomorSurat(seq)))return alert('Nomor '+nomorSurat(seq)+' sudah dipakai. Lepas nomor lalu klik Auto lagi.');
+      db.counterSurat[jenis]=Math.max(db.counterSurat[jenis],seq);db.nomorTerkunci[jenis]=null;
+      d.id=uid();d.nomor=nomorSurat(seq);
       if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
       list.push(d);audit(kol,'tambah',d.nomor+' '+d.nama);}
     simpan();render();
     if(d.kmzNama)alert('Surat tersimpan. File '+d.kmzNama+' terbaca & tersimpan otomatis: '+(d.kmzTitik||[]).length+' titik koordinat.');};
 }
 window.ubahSurat=(jenis,id)=>{const {kol}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id),f=$('#f-'+jenis);
-  Object.keys(x).forEach(k=>{if(f.elements[k]&&f.elements[k].type!=='file')f.elements[k].value=Array.isArray(x[k])?'':(x[k]??'');});window.scrollTo(0,0);};
+  Object.keys(x).forEach(k=>{if(f.elements[k]&&f.elements[k].type!=='file')f.elements[k].value=Array.isArray(x[k])?'':(x[k]??'');});
+  f.elements.nomor.value=x.nomor;
+  const auto=$('#auto-nomor-'+jenis),lepas=$('#lepas-nomor-'+jenis),st=$('#nomor-status-'+jenis);
+  if(auto){auto.disabled=true;auto.title='Nomor surat lama tidak berubah';}
+  if(lepas)lepas.style.display='none';
+  if(st)st.innerHTML='✏️ Mengubah surat lama — nomor <b>'+esc(x.nomor)+'</b> tetap, tidak berubah. Klik Batal untuk kembali ke input baru.';
+  window.scrollTo(0,0);};
 window.lihatPetaSurat=async(jenis,id)=>{
   const {kol}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
   if(x.kmzId){
@@ -1322,7 +1372,7 @@ function renderDashboard(){
     ${stat('g-rose','🗄️',publik()?'—':db.arsip.length,'Arsip Dokumen',publik()?'Khusus pengelola':'Dokumen tercatat')}
   </div>
   <div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa, ${fmtID(LUAS_KECAMATAN_HA)} ha (${fmtID(LUAS_KECAMATAN_HA/100)} km²)</h3>
-  <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.counterSurat.penguasaan+1)}</b>, pelepasan <b>${nomorSurat(db.counterSurat.pelepasan+1)}</b>. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
+  <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.nomorTerkunci.penguasaan||db.counterSurat.penguasaan+1)}</b>${db.nomorTerkunci.penguasaan?' (terkunci, belum disimpan)':''}, pelepasan <b>${nomorSurat(db.nomorTerkunci.pelepasan||db.counterSurat.pelepasan+1)}</b>${db.nomorTerkunci.pelepasan?' (terkunci, belum disimpan)':''}. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
   <div class="charts">
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div><canvas id="chartStatus" height="200" style="width:100%"></canvas></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Komposisi Jenis Alas Hak</h3><span class="badge ok">Aktif</span></div><canvas id="chartAlas" height="200" style="width:100%"></canvas></div>

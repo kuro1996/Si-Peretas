@@ -155,9 +155,13 @@ dengan akun dan role (roadmap tahap berikutnya).
   grafik, persen, koordinat titik desa, dan link Google Maps kantor desa.
 - **Surat Penguasaan Fisik** dan **Surat Pelepasan Fisik**: penomoran
   otomatis mulai `500.17.2/0001/19.04.04/2027`, urut naik dengan counter
-  sendiri per jenis (tidak dobel walau data dihapus). Input nama, NIK
-  16 digit, alamat, asal tanah manual, desa, luas, tanggal, GPS.
-  Bisa ubah/hapus/cetak surat.
+  sendiri per jenis (tidak dobel walau data dihapus). Alurnya: klik
+  tombol **Auto** dulu untuk mengambil & mengunci nomor (tampil di kolom
+  Nomor Surat dan tersimpan walau halaman ditutup/dimuat ulang), isi
+  data, baru klik **Simpan**. Nomor terkunci yang batal bisa dilepas
+  dengan tombol **Lepas** agar bisa di-Auto lagi; mengedit surat lama
+  tidak mengubah nomornya. Input nama, NIK 16 digit, alamat, asal tanah
+  manual, desa, luas, tanggal, GPS. Bisa ubah/hapus/cetak surat.
 - **GPS + Google Maps online**: tombol Ambil Lokasi GPS mengisi
   koordinat, peta Google Maps embed (tanpa API key) dan tombol Buka di
   Google Maps. Google Maps butuh internet; poligon Leaflet/OSM tetap
