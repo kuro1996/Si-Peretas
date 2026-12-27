@@ -202,3 +202,29 @@ dengan akun dan role (roadmap tahap berikutnya).
   Bila file belum ada, tampilan memakai fallback gradasi biru + logo.
   Mengganti gambar cukup menimpa `hero.svg` (disarankan landscape,
   lebar ±1600px, ukuran file kecil agar cepat dibuka).
+
+## Poles tampilan & logo premium (27 Desember 2026)
+
+- **Logo baru premium** (`icon.svg`): squircle gradasi navy–biru–cyan,
+  perisai berbingkai emas, poligon bidang tanah berfaset hijau-teal
+  dengan titik sudut, pin peta amber-oranye, monogram **SP**, garis
+  kontur peta halus dan kilau — tetap terbaca di ukuran kecil
+  (favicon/ikon HP), dipakai di login, sidebar, favicon, ikon PWA.
+- **Login lebih elegan**: latar hero dengan overlay gradasi gelap +
+  cahaya biru/teal, kartu kaca membulat besar dengan aksen garis
+  emas–biru–teal, logo besar bercahaya, judul gradasi, dan chip fitur
+  (Peta & KMZ · Surat Otomatis · Rekap · Offline).
+- **Sidebar/header**: gradasi navy lebih dalam dengan cahaya dekoratif,
+  logo + chip "KEC. SIMPANG KATIS", menu berikon kotak membulat,
+  menu aktif beraksen oranye; header kaca blur dengan garis aksen
+  emas–biru–teal di bawah judul.
+- **Dashboard**: banner hero lebih tinggi dengan badge
+  "PERTANAHAN DIGITAL · 10 DESA", kartu statistik gradasi segar
+  (biru-cyan, hijau-teal, amber-oranye, rose) dengan ikon kaca dan
+  efek angkat saat hover, grafik batang gradasi, tabel kepala biru
+  muda huruf kapital, tombol/form membulat dengan bayangan lembut
+  dan fokus oranye yang jelas.
+- **Menu HP**: bilah bawah gradasi navy–biru–cyan, ikon kotak
+  membulat, label kecil rapi, aman dari notch (`safe-area`), tanpa
+  overflow/kepotong. Service worker naik ke **v5** agar tampilan baru
+  langsung terambil (cache lama dibersihkan).

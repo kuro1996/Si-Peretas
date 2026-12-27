@@ -1,32 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo SI PERETAS">
+  <title>SI PERETAS — Sistem Pemetaan Surat Tanah Secara Elektronik</title>
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1e3a8a"/>
-      <stop offset=".55" stop-color="#2563eb"/>
-      <stop offset="1" stop-color="#10b981"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1f5c"/>
+      <stop offset=".48" stop-color="#1d4ed8"/>
+      <stop offset="1" stop-color="#0891b2"/>
     </linearGradient>
-    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#38bdf8"/>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset=".55" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="land2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a7f3d0"/>
       <stop offset="1" stop-color="#34d399"/>
     </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset=".5" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#fde68a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".34" r=".55">
+      <stop offset="0" stop-color="#7dd3fc" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="squircle"><rect width="512" height="512" rx="116"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <!-- perisai -->
-  <path d="M256 52 L404 104 V238 C404 336 340 412 256 458 C172 412 108 336 108 238 V104 Z"
-        fill="rgba(255,255,255,.10)" stroke="#ffffff" stroke-width="16" stroke-linejoin="round"/>
-  <!-- poligon bidang tanah -->
-  <path d="M158 318 L214 196 L292 244 L356 176 L356 318 Z"
-        fill="url(#g2)" fill-opacity=".92" stroke="#ffffff" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M214 196 L256 318 M292 244 L256 318" stroke="#ffffff" stroke-width="8" stroke-opacity=".75"/>
-  <!-- pin peta -->
-  <path d="M256 118 C226 118 204 140 204 168 C204 206 256 248 256 248 C256 248 308 206 308 168 C308 140 286 118 256 118 Z"
-        fill="#f59e0b" stroke="#ffffff" stroke-width="12" stroke-linejoin="round"/>
-  <circle cx="256" cy="168" r="21" fill="#ffffff"/>
+
+  <g clip-path="url(#squircle)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <!-- garis kontur / grid peta halus -->
+    <g fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="3">
+      <path d="M-40 118 C90 78 170 150 300 112 C410 80 480 122 552 96"/>
+      <path d="M-40 402 C80 362 190 438 318 398 C420 366 486 408 552 384"/>
+      <path d="M92 -30 C70 110 128 210 96 340 C78 416 104 478 88 542"/>
+      <path d="M424 -30 C446 104 392 214 424 338 C442 412 414 480 430 542"/>
+    </g>
+    <g fill="#ffffff" fill-opacity=".16">
+      <circle cx="74" cy="84" r="5"/><circle cx="438" cy="76" r="5"/>
+      <circle cx="66" cy="430" r="5"/><circle cx="446" cy="436" r="5"/>
+    </g>
+    <!-- kilau atas -->
+    <ellipse cx="256" cy="-70" rx="330" ry="150" fill="#ffffff" opacity=".14"/>
+  </g>
+  <rect x="7" y="7" width="498" height="498" rx="110" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3"/>
+
+  <!-- perisai premium -->
+  <path d="M256 46 L408 98 V232 C408 340 344 420 256 468 C168 420 104 340 104 232 V98 Z"
+        fill="url(#shield)" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M256 68 L386 113 V231 C386 326 332 396 256 440 C180 396 126 326 126 231 V113 Z"
+        fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- poligon bidang tanah berfaset -->
+  <path d="M150 330 L208 222 L274 268 L362 196 L362 330 Z"
+        fill="url(#land)" stroke="#ffffff" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M208 222 L256 330 L150 330 Z" fill="url(#land2)" opacity=".85"/>
+  <path d="M274 268 L362 330 L256 330 Z" fill="#065f46" opacity=".38"/>
+  <path d="M208 222 L256 330 M274 268 L256 330 M208 222 L274 268"
+        fill="none" stroke="#ffffff" stroke-width="7" stroke-opacity=".8" stroke-linejoin="round"/>
   <!-- titik sudut bidang -->
-  <circle cx="158" cy="318" r="13" fill="#ffffff"/>
-  <circle cx="356" cy="318" r="13" fill="#ffffff"/>
-  <circle cx="356" cy="176" r="13" fill="#ffffff"/>
-  <!-- huruf SP -->
-  <text x="256" y="402" text-anchor="middle" font-family="Poppins,Arial,sans-serif"
-        font-size="64" font-weight="800" letter-spacing="6" fill="#ffffff">SP</text>
+  <g fill="#ffffff" stroke="#0f766e" stroke-width="5">
+    <circle cx="150" cy="330" r="12"/><circle cx="362" cy="330" r="12"/>
+    <circle cx="362" cy="196" r="12"/><circle cx="208" cy="222" r="10"/>
+  </g>
+
+  <!-- pin peta -->
+  <path d="M256 104 C222 104 196 129 196 160 C196 202 256 252 256 252 C256 252 316 202 316 160 C316 129 290 104 256 104 Z"
+        fill="url(#pin)" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+  <circle cx="256" cy="160" r="24" fill="#ffffff"/>
+  <circle cx="256" cy="160" r="11" fill="#1d4ed8"/>
+
+  <!-- monogram SP -->
+  <text x="256" y="412" text-anchor="middle"
+        font-family="Poppins,Arial,Helvetica,sans-serif" font-size="66"
+        font-weight="800" letter-spacing="10" fill="#ffffff">SP</text>
 </svg>
