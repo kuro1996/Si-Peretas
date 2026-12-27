@@ -329,6 +329,69 @@ nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba
 .brand .logo{width:76px;height:76px;flex-basis:76px}
 .login-card .logo{width:176px;height:176px}
 @media(max-width:1024px){.brand .logo{width:68px;height:68px;flex-basis:68px}.login-card .logo{width:156px;height:156px}}
+
+/* ===== Header biru modern menyatu sidebar (2026-12-27) ===== */
+header{position:sticky;top:0;z-index:35;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(560px 240px at 92% -60%,rgba(56,189,248,.50),transparent 62%),
+    radial-gradient(420px 220px at 8% -80%,rgba(45,212,191,.34),transparent 60%),
+    repeating-radial-gradient(circle at 88% 130%,transparent 0 26px,rgba(186,230,253,.13) 26px 27.5px,transparent 27.5px 54px),
+    repeating-radial-gradient(circle at 62% -70%,transparent 0 34px,rgba(153,246,228,.10) 34px 35.5px,transparent 35.5px 70px),
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(100deg,#081a4d 0%,#123a9e 42%,#1d4ed8 74%,#0369a1 108%);
+  background-size:auto,auto,auto,auto,44px 44px,44px 44px,auto;
+  border-bottom:none;padding:16px 32px 18px;
+  box-shadow:0 18px 38px rgba(8,26,77,.32)}
+header::before{content:'📍';position:absolute;right:18px;top:50%;transform:translateY(-54%) rotate(8deg);
+  font-size:92px;line-height:1;opacity:.13;filter:grayscale(.25) drop-shadow(0 10px 18px rgba(0,0,0,.35));pointer-events:none}
+header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,#f59e0b,#fbbf24 22%,#38bdf8 58%,#2dd4bf)}
+.head-kiri{position:relative;z-index:1;display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 320px}
+.head-ikon{width:56px;height:52px;flex:0 0 56px;border-radius:16px;overflow:hidden;
+  box-shadow:0 14px 28px rgba(2,12,40,.45),0 0 0 1px rgba(255,255,255,.45),0 0 22px rgba(56,189,248,.35);
+  background:rgba(255,255,255,.14)}
+.head-ikon img{width:100%;height:100%;object-fit:cover;display:block}
+.head-teks{min-width:0}
+header h2{margin:0;color:#fff;font-size:22px;font-weight:800;letter-spacing:.3px;line-height:1.18;
+  text-shadow:0 3px 14px rgba(2,12,40,.45);overflow-wrap:break-word}
+header h2::after{width:58px;height:4px;margin-top:6px;
+  background:linear-gradient(90deg,#f59e0b,#fde68a,#2dd4bf);box-shadow:0 4px 12px rgba(245,158,11,.45)}
+header small{display:block;margin-top:5px;color:#dbeafe;font-size:12px;line-height:1.45;opacity:.94}
+#status-jaringan{position:relative;z-index:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  justify-content:flex-end;flex:0 1 auto;max-width:100%}
+#status-jaringan .chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);
+  backdrop-filter:blur(10px) saturate(1.35);-webkit-backdrop-filter:blur(10px) saturate(1.35);
+  color:#fff;font-size:12.5px;font-weight:600;line-height:1.25;box-shadow:0 8px 20px rgba(2,12,40,.24),inset 0 1px 0 rgba(255,255,255,.28)}
+#status-jaringan .chip-tgl{color:#eff6ff}
+#status-jaringan .chip-jam{padding:2px 8px;border-radius:99px;background:rgba(8,26,77,.42);
+  border:1px solid rgba(125,211,252,.45);color:#bae6fd;font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:.5px}
+#status-jaringan .chip-net b{color:#fff}
+#status-jaringan .dot{box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+#status-jaringan .dot.on{background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.24),0 0 14px rgba(52,211,153,.85)}
+#status-jaringan .dot.off{background:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.24),0 0 14px rgba(251,191,36,.8)}
+#teks-sinkron{color:#ccfbf1}
+#teks-sinkron:empty{display:none}
+#btn-install{position:relative;z-index:1;border:1px solid rgba(253,230,138,.75);border-radius:99px;
+  padding:9px 16px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:800;
+  box-shadow:0 12px 26px rgba(249,115,22,.42),inset 0 1px 0 rgba(255,255,255,.45);cursor:pointer;font-family:inherit}
+#btn-install:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#mode-mobile{border-radius:99px!important;border:1px solid rgba(255,255,255,.45)!important;
+  background:rgba(255,255,255,.94);font-weight:700;color:#1e3a8a}
+@media(max-width:1024px){
+  header{padding:13px 13px 15px;gap:10px}
+  header::before{font-size:64px;right:4px;opacity:.10}
+  .head-kiri{flex:1 1 100%;gap:10px}
+  .head-ikon{width:44px;height:41px;flex-basis:44px;border-radius:13px}
+  header h2{font-size:17.5px}
+  header h2::after{width:44px;margin-top:4px}
+  header small{font-size:10.5px;margin-top:4px}
+  #status-jaringan{flex:1 1 100%;justify-content:flex-start;gap:6px}
+  #status-jaringan .chip{padding:6px 10px;font-size:11px;max-width:100%}
+  #status-jaringan .chip-tgl{flex-wrap:wrap}
+  #btn-install{padding:8px 13px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -345,10 +408,11 @@ nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba
 </aside>
 <div class="wrap">
 <header>
-  <div><h2 id="judul-halaman">Dashboard</h2><small>Pertanahan Kecamatan Simpang Katis — 10 desa, surat, peta &amp; rekap</small></div>
-  <div id="status-jaringan" aria-live="polite"><span style="display:flex;align-items:center;gap:8px;background:#eff6ff;padding:8px 16px;border-radius:99px;color:#1e40af;font-weight:500">📅 <span id="tgl-hari-ini"></span></span>
-    <span><span id="dot-jaringan" class="dot"></span> <b id="teks-jaringan">Memeriksa…</b></span>
-    <span id="teks-sinkron" class="mut"></span>
+  <div class="head-kiri"><div class="head-ikon"><img id="ikon-halaman" src="icons/dashboard.svg" alt=""></div>
+    <div class="head-teks"><h2 id="judul-halaman">Dashboard</h2><small>Pertanahan Kecamatan Simpang Katis — 10 desa, surat, peta &amp; rekap</small></div></div>
+  <div id="status-jaringan" aria-live="polite"><span class="chip chip-tgl">📅 <span id="tgl-hari-ini"></span><span class="chip-jam" id="jam-sekarang" title="Jam sekarang (WIB perangkat)">--:--:--</span></span>
+    <span class="chip chip-net"><span id="dot-jaringan" class="dot"></span> <b id="teks-jaringan">Memeriksa…</b></span>
+    <span id="teks-sinkron" class="chip chip-sinkron"></span>
     <button id="btn-install" class="hide" type="button">⬇ Install App</button>
     <select id="mode-mobile" style="width:auto;padding:7px 10px" aria-label="Mode akses"><option value="pengelola">Pengelola</option><option value="publik">Publik</option></select>
   </div>
@@ -519,7 +583,7 @@ function audit(entitas,aksi,detail){
 }
 const TABS=[['dashboard','dashboard','Dashboard'],['desa','desa','Desa & Luas Wilayah'],['penguasaan','penguasaan','Surat Penguasaan'],['pelepasan','pelepasan','Surat Pelepasan'],['rekap','rekap','Rekap'],['bidang','bidang','Bidang Tanah'],['pihak','pihak','Penjual/Pembeli'],['transaksi','transaksi','Transaksi'],['peta','peta','Peta'],['arsip','arsip','Arsip'],['riwayat','riwayat','Riwayat']];
 $('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}"><span><img src="icons/${ic}.svg" alt="" loading="lazy"></span>${l}</button>`).join('');
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');$('#judul-halaman').textContent=TABS.find(t=>t[0]===b.dataset.t)[2];if(b.dataset.t==='peta'&&map)[60,300,700].forEach(ms=>setTimeout(()=>{map.invalidateSize();if(kmzAktif&&ms===300){const bb=batasFitur(kmzAktif.fitur);if(bb)map.fitBounds(bb,{padding:[70,25]});}},ms));render();});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');const tabAktif=TABS.find(t=>t[0]===b.dataset.t);$('#judul-halaman').textContent=tabAktif[2];const ikonHalaman=$('#ikon-halaman');if(ikonHalaman)ikonHalaman.src='icons/'+tabAktif[1]+'.svg';if(b.dataset.t==='peta'&&map)[60,300,700].forEach(ms=>setTimeout(()=>{map.invalidateSize();if(kmzAktif&&ms===300){const bb=batasFitur(kmzAktif.fitur);if(bb)map.fitBounds(bb,{padding:[70,25]});}},ms));render();});
 function setMode(v){$('#mode').value=v;$('#mode-mobile').value=v;}
 function mintaMode(v){
   if(v==='pengelola'&&sessionStorage.getItem('ap-login')!=='1'){setMode('publik');tampilLogin();render();return;}
@@ -1478,11 +1542,17 @@ function renderAuth(){
     :`<button class="act" onclick="tampilLogin()">🔐 Login Pengelola</button>`;
 }
 if(!sudahLogin()){setMode('publik');tampilLogin();}
-$('#tgl-hari-ini').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function perbaruiJamHeader(){
+  const kini=new Date();
+  const tgl=$('#tgl-hari-ini'),jam=$('#jam-sekarang');
+  if(tgl)tgl.textContent=kini.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(jam)jam.textContent=kini.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).replace(/\./g,':');
+}
+perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261227c').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261227d').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
