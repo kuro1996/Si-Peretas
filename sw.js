@@ -2,29 +2,31 @@
 
 /* Service worker SI PERETAS (PWA offline-online).
    - App shell: cache-first, jadi aplikasi tetap terbuka tanpa sinyal.
-   - Tile OpenStreetMap yang pernah dibuka: stale-while-revalidate
+   - Tile satelit Esri/OpenStreetMap yang pernah dibuka: stale-while-revalidate
      dengan batas jumlah cache, jadi area peta yang sudah dilihat
      tetap tampil offline. Tile yang belum pernah dibuka butuh internet.
-   - Library CDN (Leaflet/JSZip): stale-while-revalidate. */
+   - Library CDN (Leaflet): stale-while-revalidate. */
 
-const VERSI = 'v5';
+const VERSI = 'v6';
 const CACHE_SHELL = 'pertanahan-shell-' + VERSI;
 const CACHE_TILE = 'pertanahan-tile-osm-' + VERSI;
 const CACHE_CDN = 'pertanahan-cdn-' + VERSI;
-const MAKS_TILE = 300;
+const MAKS_TILE = 600;
 
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './leaflet.css',
+  './leaflet.js',
+  './icons/dashboard.svg','./icons/desa.svg','./icons/penguasaan.svg',
+  './icons/pelepasan.svg','./icons/rekap.svg','./icons/bidang.svg',
+  './icons/pihak.svg','./icons/transaksi.svg','./icons/peta.svg',
+  './icons/arsip.svg','./icons/riwayat.svg'
 ];
 
-const CDN = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
-];
+const CDN = [];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -74,8 +76,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  // Tile peta OpenStreetMap.
-  if (url.hostname === 'tile.openstreetmap.org') {
+  // Tile peta satelit Esri + OpenStreetMap.
+  if (url.hostname === 'tile.openstreetmap.org' || url.hostname === 'server.arcgisonline.com') {
     event.respondWith(staleWhileRevalidate(request, CACHE_TILE, MAKS_TILE));
     return;
   }

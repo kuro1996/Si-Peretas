@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -220,6 +220,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+
+/* Viewer KMZ ala Google Earth */
+#map{height:62vh;min-height:380px}
+.kmz-layout{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+@media(max-width:900px){.kmz-layout{grid-template-columns:1fr}#map{height:52vh}}
+.kmz-panel{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfdff;max-height:62vh;overflow:auto}
+.kmz-daftar{margin-top:8px}
+.kmz-folder{margin-bottom:10px}
+.kmz-folder-head{display:flex;gap:7px;align-items:center;font-weight:700;color:#1e40af;cursor:pointer;margin:6px 0}
+.kmz-folder-head input,.kmz-item input{width:auto;margin:0}
+.kmz-item{display:flex;gap:7px;align-items:center;padding:3px 0 3px 22px}
+.kmz-nama{background:none;border:none;font-family:inherit;font-size:13px;text-align:left;cursor:pointer;padding:2px 4px;border-radius:6px;color:var(--ink)}
+.kmz-nama:hover{background:#dbeafe}
+.kmz-pin{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:auto}
+.kmz-pin span{width:20px;height:20px;flex:0 0 20px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.kmz-pin b{font-size:12px;font-weight:800;color:#111;text-shadow:0 0 4px #fff,0 0 4px #fff,1px 1px 2px #fff,-1px -1px 2px #fff}
+#map.tanpa-label .kmz-pin b,#kmz-modal-map.tanpa-label .kmz-pin b{display:none}
+.kmz-simpan-item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+#kmz-modal-map{height:420px;border-radius:14px;z-index:0}
+.modal-box{max-width:860px}
+
+/* Ikon menu 3D glassmorphic */
+nav button span{background:transparent!important;box-shadow:none!important;width:44px;height:40px;flex:0 0 44px}
+nav button span img{width:44px;height:40px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 6px 16px rgba(2,12,40,.45)}
+nav button.on span{background:transparent!important}
+nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba(249,115,22,.45)}
+@media(max-width:820px){nav button span{width:38px;height:34px;flex-basis:34px}nav button span img{width:38px;height:34px;border-radius:10px}}
 </style>
 </head>
 <body>
@@ -247,8 +274,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <main>
   <section id="tab-dashboard" class="tab fade-in"></section>
   <section id="tab-peta" class="tab hide">
-    <div class="card"><h3>📍 Google Maps Online — Kecamatan Simpang Katis</h3>
-      <iframe id="gmap" title="Google Maps Kecamatan Simpang Katis" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Kecamatan+Simpang+Katis,+Bangka+Tengah&z=11&output=embed"></iframe>
+    <div class="card"><h3>🛰️ Google Maps Satelit — Kecamatan Simpang Katis</h3>
+      <iframe id="gmap" title="Google Maps Kecamatan Simpang Katis" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Kecamatan+Simpang+Katis,+Bangka+Tengah&t=k&z=11&output=embed"></iframe>
       <div class="row noprint" style="margin-top:10px">
         <button class="act" onclick="gpsKePeta()">🛰️ Ambil Lokasi GPS Saya</button>
         <a class="act" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Kecamatan+Simpang+Katis,+Bangka+Tengah">🌐 Buka di Google Maps</a>
@@ -256,14 +283,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
       </div>
       <p class="mut">Peta Google Maps butuh internet. Tombol GPS memakai lokasi perangkat (izin browser) lalu menampilkan titiknya di Google Maps.</p>
     </div>
-    <div class="card"><h3>Poligon bidang (Leaflet/OpenStreetMap, bisa offline untuk area yang pernah dibuka)</h3><div id="map"></div>
+    <div class="card"><h3>🗺️ Viewer KMZ/KML — Satelit ala Google Earth</h3>
+      <p class="mut">Upload file <b>.kmz/.kml</b>: semua titik (marker+label nomor), garis batas, poligon bidang, folder/layer, dan warna style terbaca dan tampil di peta satelit. File <b>tersimpan otomatis</b> di perangkat (IndexedDB) — tetap ada setelah reload/offline.</p>
+      <div class="row noprint" style="margin-bottom:10px">
+        <label style="margin:0">📂 Upload KMZ/KML/GeoJSON <input type="file" id="imp" accept=".kmz,.kml,.geojson,.json" style="width:auto"></label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="kmz-label" checked onchange="cekLabelKmz(this)" style="width:auto"> Label titik</label>
+        <button class="act" onclick="bukaGoogleSatelit()">🛰️ Google Maps Satelit</button>
+        <button class="act" onclick="imporPoligonKmzKeBidang()">⬟ Impor poligon ke Bidang</button>
+      </div>
+      <p id="kmz-aktif" class="mut" aria-live="polite"></p>
+      <div class="kmz-layout">
+        <div id="map"></div>
+        <div class="kmz-panel">
+          <input type="search" id="kmz-cari" placeholder="🔎 Cari nama titik/bidang…" oninput="saringDaftarKmz(this,document.querySelector('#kmz-daftar'))">
+          <div id="kmz-daftar" class="kmz-daftar"><p class="mut">Belum ada KMZ dibuka. Upload file .kmz/.kml di atas.</p></div>
+        </div>
+      </div>
       <div class="row noprint" style="margin-top:10px">
-        <label style="margin:0">Impor KMZ/KML/GeoJSON <input type="file" id="imp" accept=".kmz,.kml,.geojson,.json" style="width:auto"></label>
+        <span class="mut">Ekspor bidang SI PERETAS:</span>
         <button class="act" onclick="ekspor('kmz')">Ekspor KMZ</button>
         <button class="act" onclick="ekspor('kml')">Ekspor KML</button>
         <button class="act" onclick="ekspor('geojson')">Ekspor GeoJSON</button>
       </div>
-      <p class="mut">Klik bidang di peta untuk info. Ekspor mode publik tidak memuat NIK, telepon, harga, atau nomor alas hak.</p>
+      <p class="mut">Basemap satelit Esri World Imagery (gratis) — ganti peta jalan/label lewat tombol layer di kanan atas peta. Klik titik/garis/poligon untuk nama &amp; deskripsi. Ekspor mode publik tidak memuat NIK, telepon, harga, atau nomor alas hak.</p>
+    </div>
+    <div class="card"><h3>💾 KMZ Tersimpan Otomatis di Perangkat</h3>
+      <div id="kmz-tersimpan"><p class="mut">Memuat…</p></div>
+      <p class="mut">Tersimpan di IndexedDB browser ini (bukan server), jadi tetap bisa dibuka offline. Ekspor ulang KMZ/KML dari daftar ini.</p>
     </div>
   </section>
   <section id="tab-bidang" class="tab hide"></section>
@@ -299,8 +345,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   </form>
 </div>
 <div id="modal" class="modal-overlay hide"><div class="modal-box"><div class="row" style="justify-content:space-between"><h3 id="modal-judul" style="margin:0"></h3><button class="act" onclick="tutupModal()">✕ Tutup</button></div><div id="modal-isi" style="margin-top:12px"></div></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="leaflet.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -332,7 +377,7 @@ const LUAS_KECAMATAN_HA=24331;
 const TOTAL_PENDUDUK=DESA.reduce((a,d)=>a+d.penduduk,0);
 const fmtID=n=>Number(n).toLocaleString('id-ID');
 const opsiDesa=sel=>DESA.map(d=>`<option ${d.nama===sel?'selected':''}>${d.nama}</option>`).join('');
-const gmapEmbed=q=>'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=14&output=embed';
+const gmapEmbed=q=>'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&t=k&z=16&output=embed';
 const gmapLink=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q);
 function ambilGPS(cb){
   if(!navigator.geolocation)return alert('Perangkat/browser ini tidak mendukung GPS.');
@@ -386,9 +431,9 @@ function audit(entitas,aksi,detail){
   // Kalau sedang online, langsung tandai tersinkron lokal setelah simpan.
   queueMicrotask(sinkronkanOutbox);
 }
-const TABS=[['dashboard','📊','Dashboard'],['desa','🏘️','Desa & Luas Wilayah'],['penguasaan','📜','Surat Penguasaan'],['pelepasan','📄','Surat Pelepasan'],['rekap','📑','Rekap'],['bidang','🗺️','Bidang Tanah'],['pihak','👥','Penjual/Pembeli'],['transaksi','🤝','Transaksi'],['peta','📍','Peta'],['arsip','🗄️','Arsip'],['riwayat','🕘','Riwayat']];
-$('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}"><span>${ic}</span>${l}</button>`).join('');
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');$('#judul-halaman').textContent=TABS.find(t=>t[0]===b.dataset.t)[2];if(b.dataset.t==='peta'&&map)setTimeout(()=>map.invalidateSize(),50);render();});
+const TABS=[['dashboard','dashboard','Dashboard'],['desa','desa','Desa & Luas Wilayah'],['penguasaan','penguasaan','Surat Penguasaan'],['pelepasan','pelepasan','Surat Pelepasan'],['rekap','rekap','Rekap'],['bidang','bidang','Bidang Tanah'],['pihak','pihak','Penjual/Pembeli'],['transaksi','transaksi','Transaksi'],['peta','peta','Peta'],['arsip','arsip','Arsip'],['riwayat','riwayat','Riwayat']];
+$('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}"><span><img src="icons/${ic}.svg" alt="" loading="lazy"></span>${l}</button>`).join('');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');$('#judul-halaman').textContent=TABS.find(t=>t[0]===b.dataset.t)[2];if(b.dataset.t==='peta'&&map)setTimeout(()=>{map.invalidateSize();if(kmzAktif){const bb=batasFitur(kmzAktif.fitur);if(bb)map.fitBounds(bb,{padding:[25,25]});}},60);render();});
 function setMode(v){$('#mode').value=v;$('#mode-mobile').value=v;}
 function mintaMode(v){
   if(v==='pengelola'&&sessionStorage.getItem('ap-login')!=='1'){setMode('publik');tampilLogin();render();return;}
@@ -399,10 +444,11 @@ $('#mode-mobile').onchange=e=>mintaMode(e.target.value);
 
 /* ---------- Peta ---------- */
 let map=null,layer=null;
-if(window.L){map=L.map('map').setView([-2.1,106.1],8);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+if(window.L){map=L.map('map').setView([-2.27,106.08],12);
+tambahBasemap(map,'satelit-label');
+L.control.scale({imperial:false}).addTo(map);
 layer=L.layerGroup().addTo(map);}
-else{$('#map').innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#64748b">🗺️ Peta butuh internet sekali untuk memuat Leaflet/OpenStreetMap.<br>Data bidang tetap bisa diinput &amp; diimpor offline.</div>';}
+else{$('#map').innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#64748b">🗺️ Peta butuh internet sekali untuk memuat Leaflet.<br>Data bidang tetap bisa diinput &amp; diimpor offline.</div>';}
 function gambarPeta(){
   if(!map||!layer)return;
   layer.clearLayers();
@@ -546,72 +592,464 @@ function keKML(){
 }
 window.ekspor=async fmt=>{
   if(fmt==='kml')return unduh(new Blob([keKML()],{type:'application/vnd.google-earth.kml+xml'}),'bidang-tanah.kml');
-  if(fmt==='kmz'){if(!window.JSZip)return alert('Ekspor KMZ butuh internet sekali untuk memuat JSZip. Ekspor KML tetap bisa offline.');const z=new JSZip();z.file('doc.kml',keKML());return unduh(await z.generateAsync({type:'blob'}),'bidang-tanah.kmz');}
+  if(fmt==='kmz')return unduh(buatKmzBlob(keKML()),'bidang-tanah.kmz');
   const fc={type:'FeatureCollection',features:db.bidang.filter(b=>b.koordinat?.length>=3&&(!publik()||b.status==='disetujui')).map(b=>({type:'Feature',
     properties:{nama:b.nama,luas:b.luas,status:b.status,jenisAlasHak:b.jenisAlasHak,...(publik()?{}:{nomorAlasHak:b.nomorAlasHak})},
     geometry:{type:'Polygon',coordinates:[[...b.koordinat,b.koordinat[0]].map(c=>[c[1],c[0]])]}}))};
   unduh(new Blob([JSON.stringify(fc,null,2)],{type:'application/geo+json'}),'bidang-tanah.geojson');
 };
-function parseKML(teks){
-  const doc=new DOMParser().parseFromString(teks,'text/xml');const hasil=[];
-  doc.querySelectorAll('Placemark').forEach(pm=>{
-    const c=pm.querySelector('Polygon coordinates')?.textContent.trim();if(!c)return;
-    const koord=c.split(/\s+/).map(s=>{const[lng,lat]=s.split(',').map(Number);return[lat,lng];}).filter(a=>a.every(isFinite));
-    if(koord.length>1&&koord[0].join()===koord.at(-1).join())koord.pop();
-    if(koord.length>=3)hasil.push({nama:pm.querySelector('name')?.textContent||'Bidang impor',koordinat:koord});
-  });return hasil;
+/* ZIP native tanpa library: baca KMZ (store/deflate) & tulis KMZ (store),
+   jadi KMZ tetap bisa dibuka offline walau CDN gagal dimuat. */
+async function ekstrakKmlDariKmz(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+  let eocd=-1;
+  for(let i=buf.length-22;i>=Math.max(0,buf.length-65557);i--){
+    if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0)throw new Error('File KMZ rusak (bukan ZIP valid).');
+  const jumlah=dv.getUint16(eocd+10,true);
+  let pos=dv.getUint32(eocd+16,true);
+  const entri=[];
+  for(let n=0;n<jumlah&&pos+46<=buf.length;n++){
+    if(dv.getUint32(pos,true)!==0x02014b50)break;
+    const metode=dv.getUint16(pos+10,true);
+    const ukuranPadat=dv.getUint32(pos+20,true);
+    const panjangNama=dv.getUint16(pos+28,true);
+    const panjangExtra=dv.getUint16(pos+30,true);
+    const panjangKomentar=dv.getUint16(pos+32,true);
+    const offsetLokal=dv.getUint32(pos+42,true);
+    const nama=new TextDecoder().decode(buf.slice(pos+46,pos+46+panjangNama));
+    entri.push({nama,metode,ukuranPadat,offsetLokal});
+    pos+=46+panjangNama+panjangExtra+panjangKomentar;
+  }
+  const kml=entri.filter(e=>e.nama.toLowerCase().endsWith('.kml'))
+    .sort((a,b)=>(a.nama.toLowerCase()==='doc.kml'?-1:0)-(b.nama.toLowerCase()==='doc.kml'?-1:0))[0];
+  if(!kml)throw new Error('File KMZ tidak berisi file KML.');
+  const lp=kml.offsetLokal;
+  if(dv.getUint32(lp,true)!==0x04034b50)throw new Error('File KMZ rusak (header lokal tidak valid).');
+  const mulai=lp+30+dv.getUint16(lp+26,true)+dv.getUint16(lp+28,true);
+  const dataPadat=buf.slice(mulai,mulai+kml.ukuranPadat);
+  if(kml.metode===0)return new TextDecoder().decode(dataPadat);
+  if(kml.metode===8){
+    if(!window.DecompressionStream)throw new Error('Browser ini belum mendukung baca KMZ terkompresi.');
+    const stream=new Blob([dataPadat]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(stream).text();
+  }
+  throw new Error('Metode kompresi KMZ tidak didukung ('+kml.metode+').');
 }
-/* Parse semua titik & poligon dari KML (untuk file KMZ/KML surat SPPFBT/SPPPFBT) */
-function parseKMLTitik(teks){
+const TABEL_CRC32=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
+  for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;
+  for(let i=0;i<bytes.length;i++)c=TABEL_CRC32[(c^bytes[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;}
+function buatKmzBlob(kmlText){
+  const nama=new TextEncoder().encode('doc.kml');
+  const data=new TextEncoder().encode(kmlText);
+  const crc=crc32(data);
+  const lokal=new DataView(new ArrayBuffer(30));
+  lokal.setUint32(0,0x04034b50,true);lokal.setUint16(4,20,true);
+  lokal.setUint32(14,crc,true);lokal.setUint32(18,data.length,true);
+  lokal.setUint32(22,data.length,true);lokal.setUint16(26,nama.length,true);
+  const tengah=new DataView(new ArrayBuffer(46));
+  tengah.setUint32(0,0x02014b50,true);tengah.setUint16(4,20,true);tengah.setUint16(6,20,true);
+  tengah.setUint32(16,crc,true);tengah.setUint32(20,data.length,true);
+  tengah.setUint32(24,data.length,true);tengah.setUint16(28,nama.length,true);
+  const ukuranTengah=46+nama.length;
+  const akhir=new DataView(new ArrayBuffer(22));
+  akhir.setUint32(0,0x06054b50,true);akhir.setUint16(8,1,true);akhir.setUint16(10,1,true);
+  akhir.setUint32(12,ukuranTengah,true);
+  akhir.setUint32(16,30+nama.length+data.length,true);
+  return new Blob([lokal.buffer,nama,data,tengah.buffer,nama,akhir.buffer],
+    {type:'application/vnd.google-earth.kmz'});
+}
+
+/* ===== Viewer KMZ/KML ala Google Earth =====
+   Membaca SEMUA isi KMZ/KML: Point (marker+label), LineString (garis),
+   Polygon (bidang terisi), MultiGeometry, Folder/layer, dan Style
+   warna/garis/isi dari KML. File tersimpan otomatis di IndexedDB
+   (tetap ada setelah reload/offline), bisa dibuka lagi, dihapus,
+   dan diekspor ulang KMZ/KML. Basemap satelit Esri World Imagery. */
+const anakLangsung=(el,nama)=>[...el.children].find(c=>c.localName===nama);
+const teksAnak=(el,nama)=>anakLangsung(el,nama)?.textContent?.trim()||'';
+function warnaKML(c,def){
+  if(!c)return def;
+  c=String(c).trim().replace('#','');
+  if(c.length===6)return{warna:'#'+c,opasitas:1};
+  if(c.length===8){const a=parseInt(c.slice(0,2),16)/255,b=c.slice(2,4),g=c.slice(4,6),r=c.slice(6,8);
+    return{warna:'#'+r+g+b,opasitas:isFinite(a)?a:1};}
+  return def;
+}
+function bacaStyleEl(st){
+  const out={};
+  const garis=anakLangsung(st,'LineStyle'),isi=anakLangsung(st,'PolyStyle'),ikon=anakLangsung(st,'IconStyle');
+  if(garis){const w=warnaKML(teksAnak(garis,'color'),null);if(w){out.color=w.warna;out.opacity=w.opasitas;}
+    const lebar=parseFloat(teksAnak(garis,'width'));if(isFinite(lebar))out.weight=Math.max(1,lebar);}
+  if(isi){const w=warnaKML(teksAnak(isi,'color'),null);if(w){out.fillColor=w.warna;out.fillOpacity=w.opasitas;}
+    out.fill=teksAnak(isi,'fill')!=='0';out.outline=teksAnak(isi,'outline')!=='0';}
+  if(ikon){const w=warnaKML(teksAnak(ikon,'color'),null);if(w)out.iconColor=w.warna;
+    const href=ikon.querySelector('Icon href')?.textContent?.trim();if(href)out.iconHref=href;}
+  return out;
+}
+function parseKMLFull(teks){
   const doc=new DOMParser().parseFromString(teks,'text/xml');
+  if(doc.querySelector('parsererror'))throw new Error('File KML tidak valid / rusak.');
+  const styles={},styleMaps={};
+  doc.querySelectorAll('Style[id]').forEach(st=>{styles[st.getAttribute('id')]=bacaStyleEl(st);});
+  doc.querySelectorAll('StyleMap[id]').forEach(sm=>{
+    sm.querySelectorAll('Pair').forEach(p=>{
+      if(teksAnak(p,'key')==='normal')styleMaps[sm.getAttribute('id')]=teksAnak(p,'styleUrl').replace(/^#/,'');
+    });});
+  const fitur=[];let urut=0;
+  const parseKoord=t=>String(t||'').trim().split(/\s+/).filter(Boolean).map(s=>{
+    const[lng,lat]=s.split(',').map(Number);return[lat,lng];}).filter(a=>a.length===2&&a.every(isFinite));
+  function gayaPlacemark(pm){
+    let gaya={};
+    const url=teksAnak(pm,'styleUrl').replace(/^#/,'');
+    if(url){const id=styleMaps[url]||url;if(styles[id])gaya={...styles[id]};}
+    const inline=anakLangsung(pm,'Style');if(inline)gaya={...gaya,...bacaStyleEl(inline)};
+    return gaya;
+  }
+  function ekstrakGeometri(node,dasar){
+    [...node.children].forEach(g=>{
+      if(g.localName==='Point'){
+        const k=parseKoord(anakLangsung(g,'coordinates')?.textContent);
+        if(k.length)fitur.push({...dasar,id:'f'+(++urut),geomType:'Point',coords:k[0]});
+      }else if(g.localName==='LineString'||g.localName==='LinearRing'){
+        const k=parseKoord(anakLangsung(g,'coordinates')?.textContent);
+        if(k.length>=2)fitur.push({...dasar,id:'f'+(++urut),geomType:'LineString',coords:k});
+      }else if(g.localName==='Polygon'){
+        const luar=parseKoord(g.querySelector('outerBoundaryIs coordinates')?.textContent);
+        const lubang=[...g.querySelectorAll('innerBoundaryIs coordinates')].map(c=>parseKoord(c.textContent)).filter(k=>k.length>=3);
+        if(luar.length>=3)fitur.push({...dasar,id:'f'+(++urut),geomType:'Polygon',coords:luar,holes:lubang});
+      }else if(g.localName==='MultiGeometry'||g.localName==='MultiTrack'){
+        ekstrakGeometri(g,dasar);
+      }else if(g.localName==='Track'){
+        const k=[...g.children].filter(c=>c.localName==='coord').map(c=>{
+          const[lng,lat]=c.textContent.trim().split(/\s+/).map(Number);return[lat,lng];}).filter(a=>a.every(isFinite));
+        if(k.length>=2)fitur.push({...dasar,id:'f'+(++urut),geomType:'LineString',coords:k});
+      }
+    });
+  }
+  function jalan(node,folder){
+    [...node.children].forEach(el=>{
+      if(el.localName==='Folder'){
+        const nama=teksAnak(el,'name')||'Folder';
+        jalan(el,folder?folder+' / '+nama:nama);
+      }else if(el.localName==='Document'){
+        jalan(el,folder);
+      }else if(el.localName==='Placemark'){
+        const ext={};
+        el.querySelectorAll('ExtendedData Data').forEach(d=>{
+          const n=d.getAttribute('name');if(n)ext[n]=teksAnak(d,'value');});
+        el.querySelectorAll('ExtendedData SimpleData').forEach(d=>{
+          const n=d.getAttribute('name');if(n)ext[n]=d.textContent.trim();});
+        const dasar={name:teksAnak(el,'name')||'(tanpa nama)',
+          desc:teksAnak(el,'description'),folder:folder||'Tanpa folder',
+          style:gayaPlacemark(el),ext};
+        ekstrakGeometri(el,dasar);
+      }
+    });
+  }
+  const root=anakLangsung(doc.documentElement,'Document')||doc.documentElement;
+  jalan(root,'');
+  return fitur;
+}
+function statistikFitur(fitur){
+  return{total:fitur.length,
+    titik:fitur.filter(f=>f.geomType==='Point').length,
+    garis:fitur.filter(f=>f.geomType==='LineString').length,
+    poligon:fitur.filter(f=>f.geomType==='Polygon').length,
+    folder:new Set(fitur.map(f=>f.folder)).size};
+}
+function batasFitur(fitur){
+  const semua=[];
+  fitur.forEach(f=>{if(f.geomType==='Point')semua.push(f.coords);else semua.push(...f.coords);});
+  return semua.length?semua:null;
+}
+function fiturKeTitikPoligon(fitur){
   const titik=[],poligon=[];
-  const bacaKoord=t=>t.trim().split(/\s+/).map(s=>{const[lng,lat]=s.split(',').map(Number);return[lat,lng];}).filter(a=>a.every(isFinite));
-  doc.querySelectorAll('Placemark').forEach(pm=>{
-    const nama=pm.querySelector('name')?.textContent?.trim()||'Titik koordinat';
-    pm.querySelectorAll('Point coordinates').forEach(c=>{
-      const k=bacaKoord(c.textContent);if(k.length)titik.push({nama,lat:k[0][0],lng:k[0][1]});});
-    pm.querySelectorAll('Polygon coordinates, LineString coordinates').forEach(c=>{
-      const k=bacaKoord(c.textContent);
-      if(k.length>1&&k[0].join()===k.at(-1).join())k.pop();
-      if(k.length>=2){poligon.push(k);titik.push({nama,lat:k[0][0],lng:k[0][1]});}});
+  fitur.forEach(f=>{
+    if(f.geomType==='Point')titik.push({nama:f.name,lat:f.coords[0],lng:f.coords[1]});
+    else{poligon.push(f.coords);if(f.coords[0])titik.push({nama:f.name,lat:f.coords[0][0],lng:f.coords[0][1]});}
   });
   return{titik,poligon};
 }
-async function bacaFileKMZ(file){
+function fiturKeKML(fitur,namaDok){
+  const koord=k=>k.map(c=>c[1]+','+c[0]+',0').join(' ');
+  const pm=fitur.map(f=>{
+    let geo='';
+    if(f.geomType==='Point')geo='<Point><coordinates>'+f.coords[1]+','+f.coords[0]+',0</coordinates></Point>';
+    else if(f.geomType==='LineString')geo='<LineString><coordinates>'+koord(f.coords)+'</coordinates></LineString>';
+    else geo='<Polygon><outerBoundaryIs><LinearRing><coordinates>'+koord(f.coords)+'</coordinates></LinearRing></outerBoundaryIs></Polygon>';
+    return '<Placemark><name>'+esc(f.name)+'</name>'+(f.desc?'<description>'+esc(f.desc)+'</description>':'')+geo+'</Placemark>';
+  }).join('');
+  return '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+esc(namaDok||'SI PERETAS')+'</name>'+pm+'</Document></kml>';
+}
+/* --- IndexedDB: KMZ tersimpan otomatis di perangkat --- */
+let kmzDBPromise=null;
+function bukaKmzDB(){
+  if(kmzDBPromise)return kmzDBPromise;
+  kmzDBPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open('si-peretas-kmz',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('files',{keyPath:'id'});};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return kmzDBPromise;
+}
+async function idbKmz(aksi,arg){
+  const dbx=await bukaKmzDB();
+  return new Promise((resolve,reject)=>{
+    const tx=dbx.transaction('files',aksi==='getAll'||aksi==='get'?'readonly':'readwrite');
+    const store=tx.objectStore('files');
+    const req=aksi==='put'?store.put(arg):aksi==='get'?store.get(arg)
+      :aksi==='delete'?store.delete(arg):store.getAll();
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function bacaFileKeFitur(file){
   let teks;
   if(file.name.toLowerCase().endsWith('.kmz')){
-    if(!window.JSZip)throw new Error('Baca KMZ butuh internet sekali untuk memuat JSZip. File KML tetap bisa offline.');
-    const z=await JSZip.loadAsync(file);
-    const namaKml=Object.keys(z.files).find(n=>n.toLowerCase().endsWith('.kml'));
-    if(!namaKml)throw new Error('File KMZ tidak berisi file KML.');
-    teks=await z.files[namaKml].async('string');
+    teks=await ekstrakKmlDariKmz(file);
+  }else if(file.name.toLowerCase().endsWith('.geojson')||file.name.toLowerCase().endsWith('.json')){
+    const fitur=parseGeoJSONFitur(await file.text());
+    return{kmlText:fiturKeKML(fitur,file.name),fitur};
   }else teks=await file.text();
-  const hasil=parseKMLTitik(teks);
-  if(!hasil.titik.length)throw new Error('Tidak ada titik koordinat di file itu.');
+  return{kmlText:teks,fitur:parseKMLFull(teks)};
+}
+function parseGeoJSONFitur(teks){
+  const g=JSON.parse(teks),feats=g.type==='FeatureCollection'?g.features:[g];const hasil=[];let urut=0;
+  const tambah=(geo,props)=>{
+    if(!geo)return;
+    const dasar={name:props?.nama||props?.name||'Fitur GeoJSON',desc:props?.description||'',folder:'GeoJSON',style:{},ext:{}};
+    if(geo.type==='Point')hasil.push({...dasar,id:'f'+(++urut),geomType:'Point',coords:[geo.coordinates[1],geo.coordinates[0]]});
+    else if(geo.type==='LineString')hasil.push({...dasar,id:'f'+(++urut),geomType:'LineString',coords:geo.coordinates.map(c=>[c[1],c[0]])});
+    else if(geo.type==='Polygon')hasil.push({...dasar,id:'f'+(++urut),geomType:'Polygon',coords:geo.coordinates[0].map(c=>[c[1],c[0]]),holes:geo.coordinates.slice(1).map(r=>r.map(c=>[c[1],c[0]]))});
+    else if(geo.type==='MultiPolygon')geo.coordinates.forEach(p=>tambah({type:'Polygon',coordinates:p},props));
+    else if(geo.type==='MultiLineString')geo.coordinates.forEach(p=>tambah({type:'LineString',coordinates:p},props));
+    else if(geo.type==='GeometryCollection')geo.geometries.forEach(x=>tambah(x,props));
+  };
+  feats.forEach(f=>tambah(f.geometry||f,f.properties));
   return hasil;
 }
-function parseGeoJSON(teks){
-  const g=JSON.parse(teks),feats=g.type==='FeatureCollection'?g.features:[g];const hasil=[];
-  feats.forEach(f=>{const geo=f.geometry||f;const ring=geo.type==='Polygon'?geo.coordinates[0]:geo.type==='MultiPolygon'?geo.coordinates[0][0]:null;
-    if(!ring)return;const koord=ring.map(c=>[c[1],c[0]]);
-    if(koord.length>1&&koord[0].join()===koord.at(-1).join())koord.pop();
-    if(koord.length>=3)hasil.push({nama:f.properties?.nama||f.properties?.name||'Bidang impor',koordinat:koord});});
-  return hasil;
+async function simpanKmzOtomatis(file,sumber){
+  const{kmlText,fitur}=await bacaFileKeFitur(file);
+  if(!fitur.length)throw new Error('Tidak ada titik/garis/poligon yang terbaca di file itu.');
+  const record={id:uid(),name:file.name,size:file.size,addedAt:new Date().toISOString(),
+    source:sumber||'Peta',kmlText,blob:file,stats:statistikFitur(fitur)};
+  await idbKmz('put',record);
+  return{record,fitur};
 }
-$('#imp').onchange=async e=>{
-  const file=e.target.files[0];if(!file)return;let hasil=[];
+/* --- Render fitur ke peta Leaflet --- */
+function popupFitur(f){
+  const pusat=f.geomType==='Point'?f.coords:f.coords[0];
+  const ext=Object.entries(f.ext||{}).map(([k,v])=>'<br>'+esc(k)+': '+esc(v)).join('');
+  return '<b>'+esc(f.name)+'</b>'+(f.desc?'<br>'+esc(f.desc):'')
+    +'<br><span style="color:#64748b">'+esc(f.folder)+' · '+f.geomType+'</span>'+ext
+    +(pusat?'<br>'+pusat[0].toFixed(6)+', '+pusat[1].toFixed(6)
+      +' · <a target="_blank" rel="noopener" href="'+gmapLink(pusat[0]+','+pusat[1])+'">Google Maps</a>':'');
+}
+function layerFitur(f){
+  const s=f.style||{};
+  if(f.geomType==='Point'){
+    const warna=s.iconColor||'#dc2626';
+    const ikon=L.divIcon({className:'',iconSize:null,iconAnchor:[11,11],
+      html:'<div class="kmz-pin"><span style="background:'+esc(warna)+'">✕</span><b>'+esc(f.name)+'</b></div>'});
+    return L.marker(f.coords,{icon:ikon,title:f.name});
+  }
+  if(f.geomType==='LineString'){
+    return L.polyline(f.coords,{color:s.color||'#ff0000',weight:s.weight||3,opacity:s.opacity??1});
+  }
+  return L.polygon([f.coords,...(f.holes||[])],{
+    color:s.outline===false?'transparent':(s.color||'#2563eb'),
+    weight:s.weight||2,opacity:s.opacity??1,
+    fill:s.fill!==false,fillColor:s.fillColor||'#7dd3fc',
+    fillOpacity:s.fillOpacity??0.45});
+}
+function renderFiturKeGrup(fitur){
+  const grup=L.layerGroup();
+  const perFolder=new Map(),perFitur=new Map();
+  fitur.forEach(f=>{
+    if(!perFolder.has(f.folder)){const g=L.layerGroup();perFolder.set(f.folder,g);grup.addLayer(g);}
+    const l=layerFitur(f);l.bindPopup(popupFitur(f));
+    perFitur.set(f.id,l);perFolder.get(f.folder).addLayer(l);
+  });
+  return{grup,perFolder,perFitur};
+}
+const IKON_GEOM={Point:'📍',LineString:'〰️',Polygon:'⬟'};
+function renderDaftarFitur(el,fitur,render,mapInst,grupInduk){
+  if(!el)return;
+  const folderList=[...new Set(fitur.map(f=>f.folder))];
+  el.innerHTML=folderList.map(folder=>{
+    const isi=fitur.filter(f=>f.folder===folder);
+    return '<div class="kmz-folder"><label class="kmz-folder-head">'
+      +'<input type="checkbox" checked data-folder="'+esc(folder)+'"> 📁 '+esc(folder)
+      +' <span class="badge">'+isi.length+'</span></label>'
+      +isi.map(f=>'<div class="kmz-item" data-nama="'+esc((f.name+' '+f.folder).toLowerCase())+'">'
+        +'<input type="checkbox" checked data-fitur="'+f.id+'" aria-label="Tampilkan '+esc(f.name)+'">'
+        +'<button type="button" class="kmz-nama" data-zoom="'+f.id+'">'+IKON_GEOM[f.geomType]+' '+esc(f.name)+'</button></div>').join('')
+      +'</div>';
+  }).join('')||'<p class="mut">Belum ada KMZ dibuka. Upload file .kmz/.kml di atas.</p>';
+  el.querySelectorAll('[data-folder]').forEach(cb=>cb.onchange=()=>{
+    const g=render.perFolder.get(cb.dataset.folder);if(!g)return;
+    if(cb.checked)grupInduk.addLayer(g);else grupInduk.removeLayer(g);
+  });
+  el.querySelectorAll('[data-fitur]').forEach(cb=>cb.onchange=()=>{
+    const f=fitur.find(x=>x.id===cb.dataset.fitur),l=render.perFitur.get(cb.dataset.fitur);
+    const g=render.perFolder.get(f.folder);if(!l||!g)return;
+    if(cb.checked)g.addLayer(l);else g.removeLayer(l);
+  });
+  el.querySelectorAll('[data-zoom]').forEach(btn=>btn.onclick=()=>{
+    const f=fitur.find(x=>x.id===btn.dataset.zoom),l=render.perFitur.get(btn.dataset.zoom);
+    if(f.geomType==='Point')mapInst.setView(f.coords,Math.max(mapInst.getZoom(),17));
+    else mapInst.fitBounds(f.coords,{padding:[30,30]});
+    if(l&&l.openPopup)setTimeout(()=>l.openPopup(),250);
+  });
+}
+function saringDaftarKmz(input,el){
+  const q=input.value.trim().toLowerCase();
+  el.querySelectorAll('.kmz-item').forEach(item=>{
+    item.style.display=!q||item.dataset.nama.includes(q)?'':'none';});
+  el.querySelectorAll('.kmz-folder').forEach(folder=>{
+    const ada=[...folder.querySelectorAll('.kmz-item')].some(i=>i.style.display!=='none');
+    folder.style.display=ada?'':'none';});
+}
+/* --- Viewer utama menu Peta --- */
+let kmzAktif=null,kmzRender=null,kmzGrup=null;
+function tampilkanKmz(record,fitur,zoom){
+  kmzAktif={record,fitur};
+  if(!map)return;
+  if(kmzGrup)map.removeLayer(kmzGrup);
+  kmzRender=renderFiturKeGrup(fitur);
+  kmzGrup=kmzRender.grup;kmzGrup.addTo(map);
+  renderDaftarFitur($('#kmz-daftar'),fitur,kmzRender,map,kmzGrup);
+  const st=record.stats||statistikFitur(fitur);
+  $('#kmz-aktif').innerHTML='🗺️ <b>'+esc(record.name)+'</b> — '+st.total+' fitur: '
+    +st.titik+' titik, '+st.garis+' garis, '+st.poligon+' poligon, '+st.folder+' folder/layer. '
+    +'Tersimpan otomatis di perangkat (IndexedDB).';
+  if(zoom!==false){const b=batasFitur(fitur);if(b)map.fitBounds(b,{padding:[25,25]});}
+}
+async function muatDaftarKmz(bukaTerbaru){
+  const el=$('#kmz-tersimpan');if(!el)return;
+  let daftar=[];
+  try{daftar=(await idbKmz('getAll')).sort((a,b)=>b.addedAt.localeCompare(a.addedAt));}catch(e){}
+  el.innerHTML=daftar.length?daftar.map(r=>'<div class="kmz-simpan-item">'
+    +'<div><b>'+esc(r.name)+'</b><br><span class="mut">'+(r.stats?r.stats.total+' fitur · ':'')
+    +esc(r.source||'')+' · '+new Date(r.addedAt).toLocaleString('id-ID')+'</span></div>'
+    +'<div class="row"><button class="act" onclick="bukaKmzTersimpan(\''+r.id+'\')">Buka</button>'
+    +'<button class="act" onclick="eksporKmzTersimpan(\''+r.id+'\',\'kmz\')">KMZ</button>'
+    +'<button class="act" onclick="eksporKmzTersimpan(\''+r.id+'\',\'kml\')">KML</button>'
+    +'<button class="act" onclick="hapusKmzTersimpan(\''+r.id+'\')">🗑</button></div></div>').join('')
+    :'<p class="mut">Belum ada KMZ tersimpan. Upload sekali, otomatis tersimpan di sini dan tetap ada setelah reload/offline.</p>';
+  if(bukaTerbaru&&daftar.length&&!kmzAktif){
+    try{const r=daftar[0];tampilkanKmz(r,parseKMLFull(r.kmlText),true);}catch(e){}
+  }
+}
+window.bukaKmzTersimpan=async id=>{
+  const r=await idbKmz('get',id);if(!r)return alert('File tidak ditemukan di penyimpanan.');
+  tampilkanKmz(r,parseKMLFull(r.kmlText),true);
+  document.querySelector('#tab-peta').scrollIntoView({behavior:'smooth'});
+};
+window.hapusKmzTersimpan=async id=>{
+  if(!confirm('Hapus KMZ tersimpan ini dari perangkat?'))return;
+  await idbKmz('delete',id);
+  if(kmzAktif&&kmzAktif.record.id===id){if(kmzGrup&&map)map.removeLayer(kmzGrup);
+    kmzAktif=null;kmzRender=null;$('#kmz-daftar').innerHTML='';$('#kmz-aktif').textContent='';}
+  muatDaftarKmz(false);
+};
+window.eksporKmzTersimpan=async(id,fmt)=>{
+  const r=await idbKmz('get',id);if(!r)return;
+  const namaDasar=r.name.replace(/\.(kmz|kml|geojson|json)$/i,'');
+  if(fmt==='kml')return unduh(new Blob([r.kmlText],{type:'application/vnd.google-earth.kml+xml'}),namaDasar+'.kml');
+  if(r.blob&&r.name.toLowerCase().endsWith('.kmz'))return unduh(r.blob,r.name);
+  unduh(buatKmzBlob(r.kmlText),namaDasar+'.kmz');
+};
+window.imporPoligonKmzKeBidang=()=>{
+  if(!kmzAktif)return alert('Buka/upload KMZ dulu.');
+  const poligon=kmzAktif.fitur.filter(f=>f.geomType==='Polygon');
+  if(!poligon.length)return alert('KMZ ini tidak berisi poligon bidang.');
+  if(!confirm('Impor '+poligon.length+' poligon sebagai bidang draft?'))return;
+  poligon.forEach(f=>{db.bidang.push({id:uid(),nama:f.name,koordinat:f.coords,status:'draft',versi:1,riwayat:[]});
+    audit('bidang','impor KMZ',f.name);});
+  simpan();render();alert(poligon.length+' poligon diimpor sebagai draft di menu Bidang Tanah.');
+};
+window.cekLabelKmz=cb=>{const m=$('#map');if(m)m.classList.toggle('tanpa-label',!cb.checked);};
+window.bukaGoogleSatelit=()=>{
+  const c=map?map.getCenter():{lat:-2.27,lng:106.08};
+  const z=map?map.getZoom():12;
+  window.open('https://www.google.com/maps/@'+c.lat+','+c.lng+','+z+'z/data=!3m1!1e3','_blank','noopener');
+};
+/* --- Preview KMZ surat SPPFBT/SPPPFBT (viewer yang sama) --- */
+const pendingKmzSurat={};
+window.pratinjauKmzSurat=async(input,jenis)=>{
+  const file=input.files[0];const st=$('#kmz-status-'+jenis);if(!file||!st)return;
+  st.textContent='Membaca '+file.name+'…';
   try{
-    if(file.name.toLowerCase().endsWith('.kmz')){if(!window.JSZip)return alert('Impor KMZ butuh internet sekali untuk memuat JSZip. Impor KML/GeoJSON tetap bisa offline.');const z=await JSZip.loadAsync(file);
-      const kmlName=Object.keys(z.files).find(n=>n.toLowerCase().endsWith('.kml'));
-      hasil=parseKML(await z.files[kmlName].async('string'));}
-    else if(file.name.toLowerCase().endsWith('.kml'))hasil=parseKML(await file.text());
-    else hasil=parseGeoJSON(await file.text());
-  }catch(err){return alert('Gagal membaca file: '+err.message);}
-  if(!hasil.length)return alert('Tidak ada poligon bidang di file itu.');
-  hasil.forEach(h=>{db.bidang.push({id:uid(),nama:h.nama,koordinat:h.koordinat,status:'draft',versi:1,riwayat:[]});audit('bidang','impor',h.nama);});
-  simpan();render();
-  const semua=hasil.flatMap(h=>h.koordinat);if(map)map.fitBounds(semua);
-  alert(hasil.length+' bidang diimpor sebagai draft. Lengkapi alas hak lalu setujui di tab Bidang.');
+    const{record,fitur}=await simpanKmzOtomatis(file,jenis==='penguasaan'?'SPPFBT':'SPPPFBT');
+    pendingKmzSurat[jenis]={record,fitur};
+    const s=record.stats;
+    st.innerHTML='✅ <b>'+esc(record.name)+'</b> terbaca: '+s.titik+' titik, '+s.garis+' garis, '
+      +s.poligon+' poligon, '+s.folder+' folder. Tersimpan otomatis. '
+      +'<button class="act" type="button" onclick="bukaViewerKmzModal(\''+record.id+'\')">🗺️ Preview peta satelit</button>';
+    muatDaftarKmz(false);
+  }catch(err){st.textContent='❌ Gagal membaca file: '+err.message;}
+};
+let modalMap=null;
+window.bukaViewerKmzModal=async id=>{
+  const r=await idbKmz('get',id);if(!r)return alert('File KMZ tidak ditemukan.');
+  bukaViewerFiturModal(r,parseKMLFull(r.kmlText));
+};
+function bukaViewerFiturModal(record,fitur){
+  const s=record.stats||statistikFitur(fitur);
+  $('#modal-judul').textContent='🗺️ '+record.name;
+  $('#modal-isi').innerHTML='<p class="mut">'+s.total+' fitur: '+s.titik+' titik, '+s.garis+' garis, '
+    +s.poligon+' poligon, '+s.folder+' folder/layer. Klik fitur untuk nama/deskripsi.</p>'
+    +'<input type="search" id="kmz-modal-cari" placeholder="🔎 Cari nama titik/bidang…" style="margin-bottom:8px">'
+    +'<div id="kmz-modal-map"></div><div id="kmz-modal-daftar" class="kmz-daftar"></div>';
+  $('#modal').classList.remove('hide');
+  setTimeout(()=>{
+    if(modalMap){modalMap.remove();modalMap=null;}
+    if(!window.L){$('#kmz-modal-map').innerHTML='<p class="mut">Peta butuh internet sekali untuk memuat Leaflet.</p>';return;}
+    modalMap=L.map('kmz-modal-map');
+    tambahBasemap(modalMap,'satelit');
+    L.control.scale({imperial:false}).addTo(modalMap);
+    const render=renderFiturKeGrup(fitur);
+    render.grup.addTo(modalMap);
+    renderDaftarFitur($('#kmz-modal-daftar'),fitur,render,modalMap,render.grup);
+    $('#kmz-modal-cari').oninput=e=>saringDaftarKmz(e.target,$('#kmz-modal-daftar'));
+    const b=batasFitur(fitur);if(b)modalMap.fitBounds(b,{padding:[25,25]});
+    modalMap.invalidateSize();
+  },60);
+}
+function tambahBasemap(mapInst,jenis){
+  const satelit=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:19});
+  const label=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    {attribution:'Esri',maxZoom:19});
+  const jalan=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+    {attribution:'Esri',maxZoom:19});
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {attribution:'© OpenStreetMap contributors',maxZoom:19});
+  const dasar={'🛰️ Satelit (Esri)':satelit,'🗺️ Peta jalan (OSM)':osm};
+  const overlay={'🏷️ Label tempat':label,'🛣️ Label jalan':jalan};
+  (jenis==='osm'?osm:satelit).addTo(mapInst);
+  if(jenis==='satelit-label'){label.addTo(mapInst);jalan.addTo(mapInst);}
+  L.control.layers(dasar,overlay,{collapsed:true}).addTo(mapInst);
+  return{dasar,overlay};
+}
+
+$('#imp').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const{record,fitur}=await simpanKmzOtomatis(file,'Peta');
+    tampilkanKmz(record,fitur,true);
+    await muatDaftarKmz(false);
+    const st=record.stats;
+    alert('✅ '+record.name+' terbaca & tersimpan otomatis: '+st.titik+' titik, '+st.garis+' garis, '+st.poligon+' poligon, '+st.folder+' folder/layer.');
+  }catch(err){alert('Gagal membaca file: '+err.message);}
+  e.target.value='';
 };
 
 
@@ -666,8 +1104,8 @@ function renderSurat(jenis){
     +'<div><label>Tanggal surat</label><input name="tanggal" type="date"></div>'
     +'<div><label>Latitude GPS</label><input name="lat" inputmode="decimal"></div>'
     +'<div><label>Longitude GPS</label><input name="lng" inputmode="decimal"></div>'
-    +'<div><label>File titik koordinat (.kmz / .kml)</label><input type="file" name="fileKmz" accept=".kmz,.kml"></div>'
-    +'</div><p class="mut">Upload file .kmz/.kml titik koordinat bidang: titik &amp; poligon dibaca otomatis, tersimpan di data surat, dan terhubung langsung ke Google Maps. Latitude/longitude manual/GPS boleh dikosongkan bila file KMZ diisi.</p>'
+    +'<div><label>File titik koordinat (.kmz / .kml)</label><input type="file" name="fileKmz" accept=".kmz,.kml" onchange="pratinjauKmzSurat(this,\''+jenis+'\')"></div>'
+    +'</div><p class="mut" id="kmz-status-'+jenis+'">Upload file .kmz/.kml: semua titik, garis, poligon &amp; folder terbaca seperti Google Earth, preview peta satelit langsung muncul, dan file tersimpan otomatis di perangkat. Latitude/longitude manual/GPS boleh dikosongkan bila file KMZ diisi.</p>'
     +'<div class="row" style="margin-top:10px"><button class="act" type="button" onclick="gpsKeForm(this)">🛰️ Ambil Lokasi GPS</button>'
     +'<button class="act" type="submit">💾 Simpan &amp; beri nomor otomatis</button></div></form></div>'}
   <div class="card"><h3>${label} (${list.length})</h3><div class="tbl"><table>
@@ -676,38 +1114,45 @@ function renderSurat(jenis){
     <td>${esc(x.asalTanah)}</td><td>${esc(x.desa)}</td><td>${esc(x.luas||'-')} m²</td><td>${esc(x.tanggal||'-')}</td>
     <td>${x.lat&&x.lng?`<a target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Google Maps</a><br><span class="mut">${esc(x.lat)}, ${esc(x.lng)}</span>`:'-'}
     ${x.kmzNama?`<br><span class="badge">📍 ${esc(x.kmzNama)}</span><br><span class="mut">${(x.kmzTitik||[]).length} titik${(x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':''}</span>`:''}
-    ${x.lat&&x.lng?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
+    ${(x.lat&&x.lng)||x.kmzId?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
     <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada surat tercatat.</td></tr>'}
   </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
     const fileKmz=f.elements.fileKmz?.files?.[0];delete d.fileKmz;
     if(fileKmz&&fileKmz.size){
-      try{const hasil=await bacaFileKMZ(fileKmz);
-        d.kmzNama=fileKmz.name;d.kmzTitik=hasil.titik;d.kmzPoligon=hasil.poligon;
-        if(!d.lat||!d.lng){d.lat=String(hasil.titik[0].lat);d.lng=String(hasil.titik[0].lng);}
+      try{
+        const hasil=(pendingKmzSurat[jenis]&&pendingKmzSurat[jenis].record.name===fileKmz.name)
+          ?pendingKmzSurat[jenis]:await simpanKmzOtomatis(fileKmz,jenis==='penguasaan'?'SPPFBT':'SPPPFBT');
+        const tp=fiturKeTitikPoligon(hasil.fitur);
+        d.kmzId=hasil.record.id;d.kmzNama=hasil.record.name;d.kmzTitik=tp.titik;d.kmzPoligon=tp.poligon;
+        if((!d.lat||!d.lng)&&tp.titik.length){d.lat=String(tp.titik[0].lat);d.lng=String(tp.titik[0].lng);}
+        delete pendingKmzSurat[jenis];muatDaftarKmz(false);
       }catch(err){return alert('Gagal membaca file KMZ/KML: '+err.message);}
     }
     if(d.id){const x=list.find(y=>y.id===d.id);const nomor=x.nomor;
-      if(!d.kmzNama){d.kmzNama=x.kmzNama;d.kmzTitik=x.kmzTitik;d.kmzPoligon=x.kmzPoligon;}
+      if(!d.kmzNama){d.kmzId=x.kmzId;d.kmzNama=x.kmzNama;d.kmzTitik=x.kmzTitik;d.kmzPoligon=x.kmzPoligon;}
       Object.assign(x,d,{nomor});audit(kol,'ubah',nomor+' '+d.nama);}
     else{db.counterSurat[jenis]++;d.id=uid();d.nomor=nomorSurat(db.counterSurat[jenis]);
       if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
       list.push(d);audit(kol,'tambah',d.nomor+' '+d.nama);}
     simpan();render();
-    if(d.kmzNama)alert('Surat tersimpan. File '+d.kmzNama+' terbaca: '+(d.kmzTitik||[]).length+' titik koordinat terhubung ke Google Maps.');};
+    if(d.kmzNama)alert('Surat tersimpan. File '+d.kmzNama+' terbaca & tersimpan otomatis: '+(d.kmzTitik||[]).length+' titik koordinat.');};
 }
 window.ubahSurat=(jenis,id)=>{const {kol}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id),f=$('#f-'+jenis);
   Object.keys(x).forEach(k=>{if(f.elements[k]&&f.elements[k].type!=='file')f.elements[k].value=Array.isArray(x[k])?'':(x[k]??'');});window.scrollTo(0,0);};
-window.lihatPetaSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
-  $('#modal-judul').textContent='Peta '+x.nomor;
-  $('#modal-isi').innerHTML=`<p class="mut">${esc(label)} — ${esc(x.nama)}, Desa ${esc(x.desa)}<br>
-    Koordinat: <b>${esc(x.lat)}, ${esc(x.lng)}</b>${x.kmzNama?'<br>File titik koordinat: <b>'+esc(x.kmzNama)+'</b> ('+(x.kmzTitik||[]).length+' titik'+((x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':'')+')':''}</p>
-    <iframe title="Google Maps surat" loading="lazy" style="width:100%;height:360px;border:0;border-radius:12px" src="${gmapEmbed(x.lat+','+x.lng)}"></iframe>
-    ${(x.kmzTitik||[]).length?'<p class="mut">Titik dari KMZ:<br>'+x.kmzTitik.map(t=>esc(t.nama)+' — '+t.lat+', '+t.lng).join('<br>')+'</p>':''}
-    <div class="row" style="margin-top:10px"><a class="act" style="text-decoration:none" target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Buka di Google Maps</a></div>
-    <p class="mut">Embed Google Maps menampilkan titik koordinat; garis poligon KMZ tersimpan di data surat dan daftar titiknya di atas.</p>`;
-  $('#modal').classList.remove('hide');};
+window.lihatPetaSurat=async(jenis,id)=>{
+  const {kol}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
+  if(x.kmzId){
+    try{const r=await idbKmz('get',x.kmzId);
+      if(r)return bukaViewerFiturModal(r,parseKMLFull(r.kmlText));}catch(e){}
+  }
+  const fitur=[];
+  (x.kmzTitik||[]).forEach((t,i)=>fitur.push({id:'f'+i,name:t.nama,desc:'',folder:x.kmzNama||'KMZ surat',geomType:'Point',coords:[t.lat,t.lng],style:{},ext:{}}));
+  (x.kmzPoligon||[]).forEach((p,i)=>fitur.push({id:'p'+i,name:'Poligon '+(i+1),desc:'',folder:x.kmzNama||'KMZ surat',geomType:'Polygon',coords:p,style:{},ext:{}}));
+  if(!fitur.length&&x.lat&&x.lng)fitur.push({id:'f0',name:x.nama,desc:x.nomor,folder:'Surat',geomType:'Point',coords:[Number(x.lat),Number(x.lng)],style:{},ext:{}});
+  bukaViewerFiturModal({name:x.kmzNama||x.nomor,stats:statistikFitur(fitur)},fitur);
+};
 window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
   const tgl=x.tanggal?new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
   const w=window.open('','_blank');w.document.write(`<title>${esc(label)} ${esc(x.nomor)}</title>
@@ -925,7 +1370,7 @@ $('#btn-install').onclick=async()=>{
   promptInstall=null;$('#btn-install').classList.add('hide');
 };
 window.addEventListener('appinstalled',()=>$('#btn-install').classList.add('hide'));
-render();sinkronkanOutbox();
+render();sinkronkanOutbox();muatDaftarKmz(true);
 </script>
 </body>
 </html>

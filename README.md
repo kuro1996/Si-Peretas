@@ -228,3 +228,29 @@ dengan akun dan role (roadmap tahap berikutnya).
   membulat, label kecil rapi, aman dari notch (`safe-area`), tanpa
   overflow/kepotong. Service worker naik ke **v5** agar tampilan baru
   langsung terambil (cache lama dibersihkan).
+
+
+## Viewer KMZ/KML ala Google Earth (2026-12-27)
+
+- Menu **Peta** sekarang viewer KMZ/KML penuh di basemap **satelit Esri
+  World Imagery** (gratis, atribusi Esri/Maxar) + label tempat/jalan
+  opsional + pilihan peta jalan OpenStreetMap + tombol **Google Maps
+  Satelit**. Ada skala peta dan zoom otomatis ke extent KMZ.
+- Upload `.kmz`/`.kml` membaca **semua isi**: Point (marker + label
+  nama/nomor), LineString (garis, mis. batas merah), Polygon (bidang
+  terisi warna), MultiGeometry, Folder/layer, dan Style warna/garis/isi
+  dari KML. Klik fitur untuk nama/deskripsi/koordinat + link Google Maps.
+- Panel layer: daftar folder & placemark bisa **dicari** dan
+  **di-toggle** tampil/sembunyi per folder/per fitur; klik nama untuk zoom.
+- **Tersimpan otomatis** di IndexedDB perangkat: tetap ada setelah
+  reload/offline, KMZ terakhir otomatis dibuka lagi. Daftar **KMZ
+  Tersimpan** bisa dibuka lagi, dihapus, dan diekspor ulang KMZ/KML.
+- Kolom KMZ SPPFBT/SPPPFBT memakai viewer yang sama: pilih file →
+  langsung terbaca, tersimpan otomatis, tombol **Preview peta satelit**;
+  tombol **Lihat Peta** di daftar surat membuka viewer satelit yang sama.
+- Batasan: penyimpanan IndexedDB per browser/perangkat (bukan server),
+  tile satelit area yang belum pernah dibuka butuh internet, ikon gambar
+  kustom di dalam KMZ ditampilkan sebagai marker ✕ berwarna sesuai style.
+
+- Ikon menu 3D glassmorphic untuk semua menu (sidebar + menu bawah HP), dipotong dari gambar referensi pengguna tanpa label/judul, tersimpan sebagai `icons/*.svg`.
+- Leaflet dibundel lokal (`leaflet.js`/`leaflet.css`, lisensi BSD di header file) dan baca/tulis KMZ native tanpa JSZip, jadi viewer tetap jalan walau CDN gagal.
