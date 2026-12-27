@@ -107,7 +107,6 @@ button.act:hover,.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#1
   .login-card{padding:28px 20px}
   table{font-size:12.5px}th,td{padding:8px}
 }
-#gmap{width:100%;height:55vh;min-height:340px;border:0;border-radius:16px}
 @media print{aside,header,.noprint{display:none}main{max-width:none;padding:0}.card{box-shadow:none;border:none}}
 
 /* ===== SI PERETAS premium polish (2026-12-27) ===== */
@@ -179,7 +178,7 @@ input:focus,select:focus,textarea:focus{border-color:#2563eb;box-shadow:0 0 0 4p
 button.act,.btn-primary,a.act{background:linear-gradient(135deg,#2563eb,#1e40af);border-radius:13px;padding:10px 16px;box-shadow:0 10px 22px rgba(37,99,235,.26)}
 button.act:active,.btn-primary:active{transform:translateY(0) scale(.98)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(245,158,11,.65);outline-offset:2px}
-#map,#gmap{border-radius:18px;box-shadow:0 16px 36px rgba(15,45,110,.14)}
+#map{border-radius:18px;box-shadow:0 16px 36px rgba(15,45,110,.14)}
 .modal-box{border-radius:24px;box-shadow:0 34px 80px rgba(2,12,40,.4)}
 /* Login elegan */
 #login-overlay{background:linear-gradient(118deg,rgba(5,18,54,.90) 0%,rgba(18,58,158,.78) 46%,rgba(3,105,161,.62) 100%),url('hero.svg') center/cover no-repeat,linear-gradient(135deg,#081a4d,#2563eb)}
@@ -236,9 +235,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .kmz-pin{display:flex;align-items:center;gap:3px;white-space:nowrap;pointer-events:auto}
 .kmz-pin span{width:20px;height:20px;flex:0 0 20px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.55);text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .kmz-pin b{font-size:12px;font-weight:800;color:#111;text-shadow:0 0 4px #fff,0 0 4px #fff,1px 1px 2px #fff,-1px -1px 2px #fff}
-#map.tanpa-label .kmz-pin b,#kmz-modal-map.tanpa-label .kmz-pin b{display:none}
+#map.tanpa-label .kmz-pin b{display:none}
 .kmz-simpan-item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
-#kmz-modal-map{height:420px;border-radius:14px;z-index:0}
 .modal-box{max-width:860px}
 
 /* Ikon menu 3D glassmorphic */
@@ -285,7 +283,43 @@ nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba
   .kmz-chip{flex:0 0 auto;padding:8px 11px;font-size:12px}
   .kmz-panel-float{top:112px;right:10px;left:10px;width:auto;max-height:calc(100% - 128px)}
   #kmz-aktif{left:10px;bottom:24px;max-width:calc(100% - 92px)}
-  #gmap{height:52dvh;min-height:320px}
+}
+
+/* ===== Mode pertama: sidebar kiri juga di HP/tablet (2026-12-27) ===== */
+@media(max-width:1024px){
+  html,body{overflow-x:hidden;max-width:100vw}
+  .layout{display:flex;min-height:100dvh}
+  aside{position:sticky;top:0;left:auto;right:auto;bottom:auto;width:138px;flex:0 0 138px;max-width:138px;height:100dvh;flex-direction:column;align-items:stretch;z-index:60;background:linear-gradient(175deg,#081a4d 0%,#123a9e 46%,#1d4ed8 78%,#0369a1 115%);box-shadow:14px 0 36px rgba(8,26,77,.30);border-top:none;overflow:hidden}
+  .brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:16px 8px 12px}
+  .brand .logo{width:48px;height:48px;flex-basis:48px;border-radius:14px}
+  .brand h1{font-size:14px;letter-spacing:.8px}
+  .brand small{font-size:8.5px;line-height:1.35}
+  .brand .chip{font-size:8px;padding:2px 6px;margin-top:5px}
+  nav{display:block;padding:10px 8px;overflow-y:auto;overflow-x:hidden;flex:1;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none;width:100%;min-width:0;max-width:none;flex-direction:row;justify-content:flex-start;gap:8px;padding:8px 8px;margin-bottom:4px;border-radius:13px;border-top:none;border-left:none;text-align:left;white-space:normal;word-break:break-word;overflow-wrap:anywhere;font-size:11px;font-weight:600;line-height:1.2;color:#dbeafe}
+  nav button span{width:34px;height:32px;flex:0 0 34px}
+  nav button span img{width:34px;height:32px;border-radius:10px}
+  nav button:hover{transform:none}
+  nav button.on{background:linear-gradient(90deg,rgba(255,255,255,.24),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.30)}
+  .side-foot{display:block;padding:10px 10px calc(10px + env(safe-area-inset-bottom));font-size:10.5px}
+  .side-foot select{padding:8px 6px;font-size:11.5px}
+  #auth-aksi button{padding:8px 6px!important;font-size:11px!important}
+  .wrap{flex:1;min-width:0;width:auto}
+  main{padding:16px 12px 28px}
+  header{padding:12px 12px;gap:8px}
+  header h2{font-size:17px}
+  header small{font-size:10.5px}
+  #mode-mobile{display:none}
+  #tab-peta .viewer-card{margin-left:-12px;margin-right:-12px}
+  .kmz-stage{height:calc(100dvh - 210px);min-height:460px}
+}
+@media(max-width:560px){
+  aside{width:124px;flex-basis:124px;max-width:124px}
+  nav button{font-size:10.5px;gap:7px;padding:7px 6px}
+  nav button span{width:31px;height:30px;flex-basis:31px}
+  nav button span img{width:31px;height:30px}
+  .stats{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -416,7 +450,6 @@ const LUAS_KECAMATAN_HA=24331;
 const TOTAL_PENDUDUK=DESA.reduce((a,d)=>a+d.penduduk,0);
 const fmtID=n=>Number(n).toLocaleString('id-ID');
 const opsiDesa=sel=>DESA.map(d=>`<option ${d.nama===sel?'selected':''}>${d.nama}</option>`).join('');
-const gmapEmbed=q=>'https://maps.google.com/maps?q='+encodeURIComponent(q)+'&t=k&z=16&output=embed';
 const gmapLink=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q);
 function ambilGPS(cb){
   if(!navigator.geolocation)return alert('Perangkat/browser ini tidak mendukung GPS.');
@@ -1035,37 +1068,15 @@ window.pratinjauKmzSurat=async(input,jenis)=>{
     const s=record.stats;
     st.innerHTML='✅ <b>'+esc(record.name)+'</b> terbaca: '+s.titik+' titik, '+s.garis+' garis, '
       +s.poligon+' poligon, '+s.folder+' folder. Tersimpan otomatis. '
-      +'<button class="act" type="button" onclick="bukaViewerKmzModal(\''+record.id+'\')">🗺️ Preview peta satelit</button>';
+      +'<button class="act" type="button" onclick="bukaViewerKmzModal(\''+record.id+'\')">🗺️ Lihat di Peta</button>';
     muatDaftarKmz(false);
   }catch(err){st.textContent='❌ Gagal membaca file: '+err.message;}
 };
-let modalMap=null;
 window.bukaViewerKmzModal=async id=>{
   const r=await idbKmz('get',id);if(!r)return alert('File KMZ tidak ditemukan.');
-  bukaViewerFiturModal(r,parseKMLFull(r.kmlText));
+  const btn=document.querySelector('#tabs button[data-t="peta"]');if(btn)btn.click();
+  tampilkanKmz(r,parseKMLFull(r.kmlText),true);
 };
-function bukaViewerFiturModal(record,fitur){
-  const s=record.stats||statistikFitur(fitur);
-  $('#modal-judul').textContent='🗺️ '+record.name;
-  $('#modal-isi').innerHTML='<p class="mut">'+s.total+' fitur: '+s.titik+' titik, '+s.garis+' garis, '
-    +s.poligon+' poligon, '+s.folder+' folder/layer. Klik fitur untuk nama/deskripsi.</p>'
-    +'<input type="search" id="kmz-modal-cari" placeholder="🔎 Cari nama titik/bidang…" style="margin-bottom:8px">'
-    +'<div id="kmz-modal-map"></div><div id="kmz-modal-daftar" class="kmz-daftar"></div>';
-  $('#modal').classList.remove('hide');
-  setTimeout(()=>{
-    if(modalMap){modalMap.remove();modalMap=null;}
-    if(!window.L){$('#kmz-modal-map').innerHTML='<p class="mut">Peta butuh internet sekali untuk memuat Leaflet.</p>';return;}
-    modalMap=L.map('kmz-modal-map');
-    tambahBasemap(modalMap,'satelit');
-    L.control.scale({imperial:false}).addTo(modalMap);
-    const render=renderFiturKeGrup(fitur);
-    render.grup.addTo(modalMap);
-    renderDaftarFitur($('#kmz-modal-daftar'),fitur,render,modalMap,render.grup);
-    $('#kmz-modal-cari').oninput=e=>saringDaftarKmz(e.target,$('#kmz-modal-daftar'));
-    const b=batasFitur(fitur);if(b)modalMap.fitBounds(b,{padding:[25,25]});
-    modalMap.invalidateSize();
-  },60);
-}
 function tambahBasemap(mapInst,jenis){
   const satelit=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:19});
