@@ -89,7 +89,7 @@ button.act:hover,.btn-primary:hover{background:linear-gradient(135deg,#1d4ed8,#1
 .login-card .btn-primary{width:100%;padding:13px;font-size:15px;margin-top:16px}
 .login-link{background:none;border:none;color:#2563eb;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-top:14px}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#3b82f6;border-radius:3px}
-@media(max-width:820px){
+@media(max-width:1024px){
   html,body{overflow-x:hidden;max-width:100vw}
   .layout{display:block}
   aside{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-width:100vw;height:auto;flex-direction:row;align-items:stretch;z-index:60}
@@ -197,7 +197,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .login-link:hover{background:#eff6ff}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:linear-gradient(#38bdf8,#2563eb);border-radius:99px}
 /* HP */
-@media(max-width:820px){
+@media(max-width:1024px){
   aside{background:linear-gradient(90deg,#081a4d,#1d4ed8 62%,#0369a1);box-shadow:0 -14px 36px rgba(8,26,77,.32);border-top:1px solid rgba(255,255,255,.25)}
   nav{padding:7px 8px calc(7px + env(safe-area-inset-bottom))}
   nav button{min-width:66px;max-width:82px;padding:7px 5px 6px;border-radius:15px;font-size:9.5px;font-weight:600;color:#bfdbfe}
@@ -246,7 +246,47 @@ nav button span{background:transparent!important;box-shadow:none!important;width
 nav button span img{width:44px;height:40px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 6px 16px rgba(2,12,40,.45)}
 nav button.on span{background:transparent!important}
 nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba(249,115,22,.45)}
-@media(max-width:820px){nav button span{width:38px;height:34px;flex-basis:34px}nav button span img{width:38px;height:34px;border-radius:10px}}
+@media(max-width:1024px){nav button span{width:38px;height:34px;flex-basis:34px}nav button span img{width:38px;height:34px;border-radius:10px}}
+
+/* ===== Peta FULL ala Google Earth (2026-12-27) ===== */
+#tab-peta .viewer-card{padding:0;overflow:hidden;margin-left:-32px;margin-right:-32px;border-radius:0;border-left:none;border-right:none}
+.kmz-stage{position:relative;width:100%;height:78vh;height:78dvh;min-height:540px;background:#0b1b3a}
+#map{position:absolute;inset:0;width:100%;height:100%!important;min-height:0;border-radius:0;z-index:0}
+.kmz-topbar{position:absolute;top:12px;left:12px;right:12px;z-index:600;display:flex;gap:8px;align-items:center;pointer-events:none}
+.kmz-search{pointer-events:auto;flex:1;display:flex;align-items:center;gap:9px;background:rgba(23,26,33,.92);backdrop-filter:blur(10px);border-radius:99px;padding:5px 8px 5px 18px;box-shadow:0 10px 28px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16)}
+.kmz-search .ic{color:#cbd5e1;font-size:16px;flex:0 0 auto}
+.kmz-search input{flex:1;min-width:0;background:none;border:none;color:#fff;font-size:15px;padding:9px 2px}
+.kmz-search input::placeholder{color:#aeb8c6}
+.kmz-search input:focus{outline:none;box-shadow:none;background:none;border:none}
+.kmz-round{pointer-events:auto;flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(23,26,33,.92);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-family:inherit}
+.kmz-round:hover{background:#2563eb}
+.kmz-round.on{background:#2563eb}
+.kmz-toolbar{position:absolute;top:70px;left:12px;right:12px;z-index:600;display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
+.kmz-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1px solid rgba(15,45,110,.14);color:#123a9e;border-radius:99px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.28);font-family:inherit}
+.kmz-chip:hover{background:#2563eb;color:#fff}
+.kmz-chip input{width:auto;margin:0;accent-color:#2563eb}
+.kmz-panel-float{position:absolute;top:118px;right:12px;z-index:650;width:min(350px,calc(100% - 24px));max-height:calc(100% - 136px);overflow:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-radius:18px;box-shadow:0 22px 50px rgba(0,0,0,.42);padding:14px;border:1px solid rgba(255,255,255,.7)}
+.kmz-panel-float .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.kmz-panel-float .panel-head b{color:#10265c;font-size:14px}
+.kmz-panel-float .tutup{border:none;background:#eff6ff;color:#1e40af;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;font-weight:800}
+#kmz-aktif{position:absolute;left:12px;bottom:26px;z-index:600;max-width:min(560px,calc(100% - 110px));margin:0;background:rgba(15,23,42,.88);color:#e2e8f0;border-radius:14px;padding:9px 13px;font-size:12.5px;box-shadow:0 10px 24px rgba(0,0,0,.4);pointer-events:none}
+#kmz-aktif:empty{display:none}
+#kmz-aktif b{color:#fff}
+.viewer-foot{padding:12px 16px 16px;background:#fff}
+.kmz-stage .leaflet-control-zoom{margin-right:12px!important;margin-bottom:44px!important;border:none!important;box-shadow:0 8px 20px rgba(0,0,0,.4)!important;border-radius:12px!important;overflow:hidden}
+.kmz-stage .leaflet-control-layers{margin-right:12px!important;margin-bottom:10px!important;border:none!important;border-radius:12px!important;box-shadow:0 8px 20px rgba(0,0,0,.4)!important}
+.kmz-stage .leaflet-control-attribution{background:rgba(255,255,255,.75)!important;font-size:9px!important}
+@media(max-width:1024px){
+  #tab-peta .viewer-card{margin-left:-12px;margin-right:-12px}
+  .kmz-stage{height:calc(100dvh - 255px);min-height:480px}
+  .kmz-topbar{top:10px;left:10px;right:10px}
+  .kmz-toolbar{top:66px;left:10px;right:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .kmz-toolbar::-webkit-scrollbar{display:none}
+  .kmz-chip{flex:0 0 auto;padding:8px 11px;font-size:12px}
+  .kmz-panel-float{top:112px;right:10px;left:10px;width:auto;max-height:calc(100% - 128px)}
+  #kmz-aktif{left:10px;bottom:24px;max-width:calc(100% - 92px)}
+  #gmap{height:52dvh;min-height:320px}
+}
 </style>
 </head>
 <body>
@@ -274,38 +314,37 @@ nav button.on span img{box-shadow:0 0 0 2px rgba(251,191,36,.85),0 8px 20px rgba
 <main>
   <section id="tab-dashboard" class="tab fade-in"></section>
   <section id="tab-peta" class="tab hide">
-    <div class="card"><h3>🛰️ Google Maps Satelit — Kecamatan Simpang Katis</h3>
-      <iframe id="gmap" title="Google Maps Kecamatan Simpang Katis" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Kecamatan+Simpang+Katis,+Bangka+Tengah&t=k&z=11&output=embed"></iframe>
-      <div class="row noprint" style="margin-top:10px">
-        <button class="act" onclick="gpsKePeta()">🛰️ Ambil Lokasi GPS Saya</button>
-        <a class="act" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/Kecamatan+Simpang+Katis,+Bangka+Tengah">🌐 Buka di Google Maps</a>
-        <span id="gps-status" class="mut"></span>
-      </div>
-      <p class="mut">Peta Google Maps butuh internet. Tombol GPS memakai lokasi perangkat (izin browser) lalu menampilkan titiknya di Google Maps.</p>
-    </div>
-    <div class="card"><h3>🗺️ Viewer KMZ/KML — Satelit ala Google Earth</h3>
-      <p class="mut">Upload file <b>.kmz/.kml</b>: semua titik (marker+label nomor), garis batas, poligon bidang, folder/layer, dan warna style terbaca dan tampil di peta satelit. File <b>tersimpan otomatis</b> di perangkat (IndexedDB) — tetap ada setelah reload/offline.</p>
-      <div class="row noprint" style="margin-bottom:10px">
-        <label style="margin:0">📂 Upload KMZ/KML/GeoJSON <input type="file" id="imp" accept=".kmz,.kml,.geojson,.json" style="width:auto"></label>
-        <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="kmz-label" checked onchange="cekLabelKmz(this)" style="width:auto"> Label titik</label>
-        <button class="act" onclick="bukaGoogleSatelit()">🛰️ Google Maps Satelit</button>
-        <button class="act" onclick="imporPoligonKmzKeBidang()">⬟ Impor poligon ke Bidang</button>
-      </div>
-      <p id="kmz-aktif" class="mut" aria-live="polite"></p>
-      <div class="kmz-layout">
+    <div class="card viewer-card">
+      <div class="kmz-stage">
         <div id="map"></div>
-        <div class="kmz-panel">
-          <input type="search" id="kmz-cari" placeholder="🔎 Cari nama titik/bidang…" oninput="saringDaftarKmz(this,document.querySelector('#kmz-daftar'))">
-          <div id="kmz-daftar" class="kmz-daftar"><p class="mut">Belum ada KMZ dibuka. Upload file .kmz/.kml di atas.</p></div>
+        <div class="kmz-topbar noprint">
+          <div class="kmz-search"><span class="ic">🔎</span><input type="search" id="kmz-cari" placeholder="Cari titik / bidang…" aria-label="Cari nama titik atau bidang" oninput="cariKmz(this)" onfocus="cariKmz(this)"></div>
+          <button type="button" class="kmz-round" id="btn-panel-kmz" title="Layer / daftar titik" aria-label="Buka panel layer" onclick="togglePanelKmz()">🗂️</button>
         </div>
+        <div class="kmz-toolbar noprint">
+          <label class="kmz-chip" title="Upload file KMZ/KML/GeoJSON">📂 Upload KMZ<input type="file" id="imp" accept=".kmz,.kml,.geojson,.json" class="hide"></label>
+          <label class="kmz-chip"><input type="checkbox" id="kmz-label" checked onchange="cekLabelKmz(this)"> Label titik</label>
+          <button type="button" class="kmz-chip" onclick="bukaGoogleSatelit()">🛰️ Google Maps Satelit</button>
+          <button type="button" class="kmz-chip" onclick="imporPoligonKmzKeBidang()">⬟ Impor poligon ke Bidang</button>
+          <button type="button" class="kmz-chip" onclick="gpsKePeta()">📍 GPS Saya</button>
+        </div>
+        <div class="kmz-panel-float hide" id="kmz-panel">
+          <div class="panel-head"><b>🗂️ Layer &amp; Titik</b><button type="button" class="tutup" aria-label="Tutup panel layer" onclick="togglePanelKmz(false)">✕</button></div>
+          <p class="mut" style="margin:0 0 6px">Upload .kmz/.kml: titik berlabel, garis batas &amp; poligon terbaca, tersimpan otomatis di perangkat.</p>
+          <div id="kmz-daftar" class="kmz-daftar"><p class="mut">Belum ada KMZ dibuka. Tap 📂 Upload KMZ di atas peta.</p></div>
+        </div>
+        <p id="kmz-aktif" aria-live="polite"></p>
       </div>
-      <div class="row noprint" style="margin-top:10px">
-        <span class="mut">Ekspor bidang SI PERETAS:</span>
-        <button class="act" onclick="ekspor('kmz')">Ekspor KMZ</button>
-        <button class="act" onclick="ekspor('kml')">Ekspor KML</button>
-        <button class="act" onclick="ekspor('geojson')">Ekspor GeoJSON</button>
+      <div class="viewer-foot">
+        <div class="row noprint">
+          <span class="mut">Ekspor bidang SI PERETAS:</span>
+          <button class="act" onclick="ekspor('kmz')">Ekspor KMZ</button>
+          <button class="act" onclick="ekspor('kml')">Ekspor KML</button>
+          <button class="act" onclick="ekspor('geojson')">Ekspor GeoJSON</button>
+          <span id="gps-status" class="mut"></span>
+        </div>
+        <p class="mut" style="margin-bottom:0"><b>Satu peta saja:</b> peta satelit di dalam SI PERETAS ala Google Earth — upload KMZ, titik/garis/poligon tampil dan <b>tersimpan otomatis</b> di perangkat, terbuka lagi setelah reload. Google Earth asli tidak bisa di-embed untuk upload KMZ tanpa API berbayar; file KMZ yang sama bisa diekspor dari daftar tersimpan lalu dibuka di aplikasi Google Earth. Tombol Google Maps hanya link keluar.</p>
       </div>
-      <p class="mut">Basemap satelit Esri World Imagery (gratis) — ganti peta jalan/label lewat tombol layer di kanan atas peta. Klik titik/garis/poligon untuk nama &amp; deskripsi. Ekspor mode publik tidak memuat NIK, telepon, harga, atau nomor alas hak.</p>
     </div>
     <div class="card"><h3>💾 KMZ Tersimpan Otomatis di Perangkat</h3>
       <div id="kmz-tersimpan"><p class="mut">Memuat…</p></div>
@@ -385,8 +424,12 @@ function ambilGPS(cb){
     err=>alert('GPS gagal: '+err.message+'. Pastikan izin lokasi diaktifkan.'),
     {enableHighAccuracy:true,timeout:15000});
 }
+let gpsMarker=null;
 window.gpsKePeta=()=>{const st=$('#gps-status');if(st)st.textContent='Mengambil lokasi GPS…';
-  ambilGPS((lat,lng)=>{const q=lat+','+lng;$('#gmap').src=gmapEmbed(q);
+  ambilGPS((lat,lng)=>{const q=lat+','+lng;
+    if(window.L&&typeof map!=='undefined'&&map){if(gpsMarker)map.removeLayer(gpsMarker);
+      gpsMarker=L.marker([lat,lng]).addTo(map).bindPopup('📍 Lokasi GPS saya<br>'+q).openPopup();
+      map.setView([lat,lng],Math.max(map.getZoom(),17));}
     if(st)st.innerHTML='📍 '+lat.toFixed(6)+', '+lng.toFixed(6)+' — <a target="_blank" rel="noopener" href="'+gmapLink(q)+'">Buka di Google Maps</a>';});};
 window.gpsKeForm=btn=>{const f=btn.closest('form');btn.textContent='🛰️ Mengambil GPS…';
   ambilGPS((lat,lng)=>{if(f.elements.lat)f.elements.lat.value=lat.toFixed(6);if(f.elements.lng)f.elements.lng.value=lng.toFixed(6);
@@ -433,7 +476,7 @@ function audit(entitas,aksi,detail){
 }
 const TABS=[['dashboard','dashboard','Dashboard'],['desa','desa','Desa & Luas Wilayah'],['penguasaan','penguasaan','Surat Penguasaan'],['pelepasan','pelepasan','Surat Pelepasan'],['rekap','rekap','Rekap'],['bidang','bidang','Bidang Tanah'],['pihak','pihak','Penjual/Pembeli'],['transaksi','transaksi','Transaksi'],['peta','peta','Peta'],['arsip','arsip','Arsip'],['riwayat','riwayat','Riwayat']];
 $('#tabs').innerHTML=TABS.map(([k,ic,l],i)=>`<button data-t="${k}" class="${i?'':'on'}"><span><img src="icons/${ic}.svg" alt="" loading="lazy"></span>${l}</button>`).join('');
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');$('#judul-halaman').textContent=TABS.find(t=>t[0]===b.dataset.t)[2];if(b.dataset.t==='peta'&&map)setTimeout(()=>{map.invalidateSize();if(kmzAktif){const bb=batasFitur(kmzAktif.fitur);if(bb)map.fitBounds(bb,{padding:[25,25]});}},60);render();});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(s=>s.classList.add('hide'));const sec=$('#tab-'+b.dataset.t);sec.classList.remove('hide');sec.classList.remove('fade-in');void sec.offsetWidth;sec.classList.add('fade-in');$('#judul-halaman').textContent=TABS.find(t=>t[0]===b.dataset.t)[2];if(b.dataset.t==='peta'&&map)[60,300,700].forEach(ms=>setTimeout(()=>{map.invalidateSize();if(kmzAktif&&ms===300){const bb=batasFitur(kmzAktif.fitur);if(bb)map.fitBounds(bb,{padding:[70,25]});}},ms));render();});
 function setMode(v){$('#mode').value=v;$('#mode-mobile').value=v;}
 function mintaMode(v){
   if(v==='pengelola'&&sessionStorage.getItem('ap-login')!=='1'){setMode('publik');tampilLogin();render();return;}
@@ -444,7 +487,7 @@ $('#mode-mobile').onchange=e=>mintaMode(e.target.value);
 
 /* ---------- Peta ---------- */
 let map=null,layer=null;
-if(window.L){map=L.map('map').setView([-2.27,106.08],12);
+if(window.L){map=L.map('map',{zoomControl:false}).setView([-2.27,106.08],12);L.control.zoom({position:'bottomright'}).addTo(map);
 tambahBasemap(map,'satelit-label');
 L.control.scale({imperial:false}).addTo(map);
 layer=L.layerGroup().addTo(map);}
@@ -929,7 +972,7 @@ function tampilkanKmz(record,fitur,zoom){
   $('#kmz-aktif').innerHTML='🗺️ <b>'+esc(record.name)+'</b> — '+st.total+' fitur: '
     +st.titik+' titik, '+st.garis+' garis, '+st.poligon+' poligon, '+st.folder+' folder/layer. '
     +'Tersimpan otomatis di perangkat (IndexedDB).';
-  if(zoom!==false){const b=batasFitur(fitur);if(b)map.fitBounds(b,{padding:[25,25]});}
+  if(zoom!==false){const b=batasFitur(fitur);if(b)setTimeout(()=>{map.invalidateSize();map.fitBounds(b,{paddingTopLeft:[20,130],paddingBottomRight:[20,30]});},80);}
 }
 async function muatDaftarKmz(bukaTerbaru){
   const el=$('#kmz-tersimpan');if(!el)return;
@@ -1036,10 +1079,23 @@ function tambahBasemap(mapInst,jenis){
   const overlay={'🏷️ Label tempat':label,'🛣️ Label jalan':jalan};
   (jenis==='osm'?osm:satelit).addTo(mapInst);
   if(jenis==='satelit-label'){label.addTo(mapInst);jalan.addTo(mapInst);}
-  L.control.layers(dasar,overlay,{collapsed:true}).addTo(mapInst);
+  L.control.layers(dasar,overlay,{collapsed:true,position:'bottomright'}).addTo(mapInst);
   return{dasar,overlay};
 }
 
+
+window.togglePanelKmz=paksa=>{
+  const panel=$('#kmz-panel'),btn=$('#btn-panel-kmz');if(!panel)return;
+  const buka=typeof paksa==='boolean'?paksa:panel.classList.contains('hide');
+  panel.classList.toggle('hide',!buka);
+  if(btn)btn.classList.toggle('on',buka);
+};
+window.cariKmz=input=>{
+  togglePanelKmz(true);
+  saringDaftarKmz(input,document.querySelector('#kmz-daftar'));
+};
+window.addEventListener('resize',()=>{if(map&&!$('#tab-peta').classList.contains('hide'))setTimeout(()=>map.invalidateSize(),120);});
+window.addEventListener('orientationchange',()=>{if(map)setTimeout(()=>map.invalidateSize(),350);});
 $('#imp').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{

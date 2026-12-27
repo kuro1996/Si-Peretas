@@ -254,3 +254,19 @@ dengan akun dan role (roadmap tahap berikutnya).
 
 - Ikon menu 3D glassmorphic untuk semua menu (sidebar + menu bawah HP), dipotong dari gambar referensi pengguna tanpa label/judul, tersimpan sebagai `icons/*.svg`.
 - Leaflet dibundel lokal (`leaflet.js`/`leaflet.css`, lisensi BSD di header file) dan baca/tulis KMZ native tanpa JSZip, jadi viewer tetap jalan walau CDN gagal.
+
+## Satu peta full ala Google Earth (2026-12-27)
+
+- Menu **Peta** kini **satu peta saja**, full lebar area konten
+  (di HP full lebar layar, sidebar jadi menu bawah sampai lebar
+  1024px), tinggi ±78vh desktop. Embed Google Maps kedua dihapus.
+- Bar **cari titik/bidang** melayang di atas peta seperti Google
+  Earth; toolbar ringkas (Upload KMZ, Label titik, Google Maps
+  Satelit sebagai link keluar, Impor poligon, GPS) di bawahnya;
+  daftar layer jadi panel melayang yang bisa dibuka/tutup.
+- Upload KMZ → titik/garis/poligon tampil di satelit dan
+  **tersimpan otomatis** di IndexedDB, terbuka lagi setelah reload.
+- Jujur: ini peta satelit di dalam SI PERETAS ala Google Earth.
+  Google Earth asli tidak bisa di-embed untuk upload KMZ tanpa API
+  berbayar; file KMZ yang sama bisa diekspor lalu dibuka di
+  aplikasi Google Earth. Service worker naik ke **v7**.
