@@ -1509,6 +1509,36 @@ const JENIS_SURAT={
   pelepasan:{kol:'suratPelepasan',label:'Surat Pernyataan Penguasaan Pelepasan Fisik Bidang Tanah (SPPPFBT)',tab:'tab-pelepasan'}
 };
 const nomorSurat=n=>'500.17.2/'+String(n).padStart(4,'0')+'/19.04.04/2027';
+/* Nilai ganti rugi pelepasan (khusus SPPPFBT): simpan angka murni,
+   tampil format rupiah, terbilang otomatis untuk cetak surat. */
+const parseRupiah=v=>{const d=String(v??'').replace(/[^0-9]/g,'');return d?Number(d):'';};
+const formatRupiah=v=>{const n=parseRupiah(v);return n===''?'':n.toLocaleString('id-ID');};
+const tampilRupiah=v=>{const n=parseRupiah(v);return n===''||n===0?'-':'Rp '+n.toLocaleString('id-ID');};
+function terbilang(n){
+  n=Math.floor(Math.abs(Number(n)||0));
+  if(n===0)return 'nol';
+  const satuan=['','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];
+  const sebut=x=>{
+    if(x<12)return satuan[x];
+    if(x<20)return sebut(x-10)+' belas';
+    if(x<100)return sebut(Math.floor(x/10))+' puluh'+(x%10?' '+sebut(x%10):'');
+    if(x<200)return 'seratus'+(x%100?' '+sebut(x%100):'');
+    if(x<1000)return sebut(Math.floor(x/100))+' ratus'+(x%100?' '+sebut(x%100):'');
+    if(x<2000)return 'seribu'+(x%1000?' '+sebut(x%1000):'');
+    const skala=[[1e15,'kuadriliun'],[1e12,'triliun'],[1e9,'miliar'],[1e6,'juta'],[1e3,'ribu']];
+    for(const [nilai,nama] of skala){
+      if(x>=nilai)return sebut(Math.floor(x/nilai))+' '+nama+(x%nilai?' '+sebut(x%nilai):'');
+    }
+    return '';
+  };
+  return sebut(n).replace(/\s+/g,' ').trim();
+}
+window.formatInputRupiah=el=>{
+  el.value=formatRupiah(el.value);
+  const hint=document.getElementById('terbilang-pelepasan');
+  const n=parseRupiah(el.value);
+  if(hint)hint.textContent=n?'Terbilang: '+terbilang(n)+' rupiah':'';
+};
 /* Alur nomor: klik Auto dulu -> nomor berikutnya terkunci & tersimpan
    (db.nomorTerkunci, tetap ada setelah reload, tidak bisa diambil dobel)
    -> isi form -> Simpan memakai nomor terkunci itu.
@@ -1559,6 +1589,7 @@ function renderSurat(jenis){
     +'<div><label>Asal tanah* (input manual)</label><input name="asalTanah" required placeholder="mis. warisan / jual beli / garapan"></div>'
     +`<div><label>Desa*</label><select name="desa">${opsiDesa()}</select></div>`
     +'<div><label>Luas berapa (m²)</label><input name="luas" inputmode="decimal" placeholder="mis. 1200"></div>'
+    +(jenis==='pelepasan'?'<div><label>Nilai Ganti Rugi Pelepasan (Rp)</label><input name="nilaiPelepasan" inputmode="numeric" placeholder="mis. 25.000.000" oninput="formatInputRupiah(this)"><p class="mut" id="terbilang-pelepasan" style="margin:4px 0 0"></p></div>':'')
     +'<div><label>Tanggal surat</label><input name="tanggal" type="date"></div>'
     +'<div><label>Batas utara</label><input name="batasUtara" placeholder="mis. tanah Bapak … / jalan desa"></div>'
     +'<div><label>Batas selatan</label><input name="batasSelatan" placeholder="mis. sungai / tanah Ibu …"></div>'
@@ -1569,18 +1600,22 @@ function renderSurat(jenis){
     +'<div class="row" style="margin-top:10px"><button class="act" type="submit">💾 Simpan</button>'
     +'<button class="act" type="button" onclick="batalFormSurat(\''+jenis+'\')">✖ Batal</button></div></form></div>'}
   <div class="card"><h3>${label} (${list.length})</h3><div class="tbl"><table>
-  <tr><th>Nomor Surat</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah</th><th>Desa</th><th>Luas</th><th>Batas-batas</th><th>Tanggal</th><th>Lokasi</th><th></th></tr>
+  <tr><th>Nomor Surat</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah</th><th>Desa</th><th>Luas</th>${jenis==='pelepasan'&&!publik()?'<th>Nilai Ganti Rugi Pelepasan</th>':''}<th>Batas-batas</th><th>Tanggal</th><th>Lokasi</th><th></th></tr>
   ${list.map(x=>`<tr><td><b>${esc(x.nomor)}</b></td><td>${esc(x.nama)}</td><td>${maskNIK(x.nik)}</td>${publik()?'':'<td>'+esc(x.alamat)+'</td>'}
-    <td>${esc(x.asalTanah)}</td><td>${esc(x.desa)}</td><td>${esc(x.luas||'-')} m²</td>
+    <td>${esc(x.asalTanah)}</td><td>${esc(x.desa)}</td><td>${esc(x.luas||'-')} m²</td>${jenis==='pelepasan'&&!publik()?'<td><b>'+tampilRupiah(x.nilaiPelepasan)+'</b></td>':''}
     <td>${(x.batasUtara||x.batasSelatan||x.batasTimur||x.batasBarat)?`U: ${esc(x.batasUtara||'-')}<br>S: ${esc(x.batasSelatan||'-')}<br>T: ${esc(x.batasTimur||'-')}<br>B: ${esc(x.batasBarat||'-')}`:'-'}</td>
     <td>${esc(x.tanggal||'-')}</td>
     <td>${x.lat&&x.lng?`<a target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Google Maps</a><br><span class="mut">${esc(x.lat)}, ${esc(x.lng)}</span>`:'-'}
     ${x.kmzNama?`<br><span class="badge">📍 ${esc(x.kmzNama)}</span><br><span class="mut">${(x.kmzTitik||[]).length} titik${(x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':''}</span>`:''}
     ${(x.lat&&x.lng)||x.kmzId?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
-    <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="11" class="mut">Belum ada surat tercatat.</td></tr>'}
-  </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
+    <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="'+(10+(publik()?0:1)+(jenis==='pelepasan'&&!publik()?1:0))+'" class="mut">Belum ada surat tercatat.</td></tr>'}
+  </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap'+(jenis==='pelepasan'?' dan nilai ganti rugi pelepasan':'')+' tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
+    if(jenis==='pelepasan'){
+      if(String(d.nilaiPelepasan||'').trim()&&!parseRupiah(d.nilaiPelepasan))return alert('Nilai Ganti Rugi Pelepasan harus berupa angka rupiah yang valid.');
+      d.nilaiPelepasan=parseRupiah(d.nilaiPelepasan);
+    }else delete d.nilaiPelepasan;
     const fileKmz=f.elements.fileKmz?.files?.[0];delete d.fileKmz;delete d.nomor;
     if(!d.id&&!db.nomorTerkunci[jenis]){alert('Klik tombol Auto dulu untuk mengambil nomor surat, baru klik Simpan.');const b=$('#auto-nomor-'+jenis);if(b)b.focus();return;}
     if(fileKmz&&fileKmz.size){
@@ -1608,6 +1643,7 @@ function renderSurat(jenis){
 window.ubahSurat=(jenis,id)=>{const {kol}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id),f=$('#f-'+jenis);
   Object.keys(x).forEach(k=>{if(f.elements[k]&&f.elements[k].type!=='file')f.elements[k].value=Array.isArray(x[k])?'':(x[k]??'');});
   f.elements.nomor.value=x.nomor;
+  if(jenis==='pelepasan'&&f.elements.nilaiPelepasan)formatInputRupiah(f.elements.nilaiPelepasan);
   const auto=$('#auto-nomor-'+jenis),lepas=$('#lepas-nomor-'+jenis),st=$('#nomor-status-'+jenis);
   if(auto){auto.disabled=true;auto.title='Nomor surat lama tidak berubah';}
   if(lepas)lepas.style.display='none';
@@ -1643,6 +1679,7 @@ window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[k
   <tr><td>Sebelah selatan</td><td>: ${esc(x.batasSelatan||'-')}</td></tr>
   <tr><td>Sebelah timur</td><td>: ${esc(x.batasTimur||'-')}</td></tr>
   <tr><td>Sebelah barat</td><td>: ${esc(x.batasBarat||'-')}</td></tr></table><p>`:''}${x.lat&&x.lng?' Titik koordinat: '+esc(x.lat)+', '+esc(x.lng)+'.':''}${x.kmzNama?' File titik koordinat terlampir: '+esc(x.kmzNama)+' ('+(x.kmzTitik||[]).length+' titik).':''}</p>
+  ${jenis==='pelepasan'&&parseRupiah(x.nilaiPelepasan)?'<p>Pelepasan penguasaan fisik bidang tanah tersebut dilakukan dengan nilai ganti rugi pelepasan sebesar <b>'+tampilRupiah(x.nilaiPelepasan)+' ('+terbilang(parseRupiah(x.nilaiPelepasan))+' rupiah)</b>.</p>':''}
   <p>Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
   <p style="text-align:right">Simpang Katis, ${tgl}<br><br><br><b>${esc(x.nama)}</b></p>
   <p><small>Dicetak dari SI PERETAS — periksa kembali redaksi resmi sebelum ditandatangani.</small></p></div>`);
@@ -1653,7 +1690,7 @@ let filterRekap={desa:'',jenis:'',tahun:''};
 function dataRekap(){
   const baris=[];
   db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik (SPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
-  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,nilaiPelepasan:parseRupiah(x.nilaiPelepasan),batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
   db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,batasUtara:b.utara||'',batasSelatan:b.selatan||'',batasTimur:b.timur||'',batasBarat:b.barat||'',tanggal:'',lat:b.lat,lng:b.lng,kmzNama:'',koordinat:b.lat&&b.lng?b.lat+', '+b.lng:'',linkMaps:b.lat&&b.lng?gmapLink(b.lat+','+b.lng):''}));
   db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',batasUtara:'',batasSelatan:'',batasTimur:'',batasBarat:'',tanggal:t.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:''}));
   return baris.filter(r=>(!filterRekap.desa||r.desa===filterRekap.desa)
@@ -1665,7 +1702,7 @@ function renderRekap(){
   const perDesa=DESA.map(d=>[d.nama,rows.filter(r=>r.desa===d.nama).length]);
   const perJenis=['Surat Penguasaan Fisik (SPPFBT)','Surat Pelepasan Fisik (SPPPFBT)','Bidang Tanah','Transaksi'].map(j=>[j,rows.filter(r=>r.jenis===j).length]);
   $('#tab-rekap').innerHTML=`<div class="card"><h3>📑 Rekap Otomatis — Kecamatan Simpang Katis</h3>
-  <p class="mut">Selalu menampilkan data terbaru dari penyimpanan perangkat ini. Total tampil: <b>${rows.length}</b> baris.</p>
+  <p class="mut">Selalu menampilkan data terbaru dari penyimpanan perangkat ini. Total tampil: <b>${rows.length}</b> baris.${publik()?'':' Total Nilai Ganti Rugi Pelepasan tampil: <b>'+'Rp '+rows.reduce((a,r)=>a+(Number(r.nilaiPelepasan)||0),0).toLocaleString('id-ID')+'</b>.'}</p>
   <div class="grid noprint">
     <div><label>Filter desa</label><select onchange="filterRekap.desa=this.value;renderRekap()"><option value="">Semua desa</option>${DESA.map(d=>`<option ${filterRekap.desa===d.nama?'selected':''}>${d.nama}</option>`).join('')}</select></div>
     <div><label>Filter jenis</label><select onchange="filterRekap.jenis=this.value;renderRekap()"><option value="">Semua jenis</option>${perJenis.map(([j])=>`<option ${filterRekap.jenis===j?'selected':''}>${j}</option>`).join('')}</select></div>
@@ -1680,16 +1717,16 @@ function renderRekap(){
     <div><h3>Total per Desa</h3>${perDesa.map(([n,c])=>barisBar(n,c,Math.max(1,...perDesa.map(x=>x[1])))).join('')}</div>
     <div><h3>Total per Jenis</h3>${perJenis.map(([j,c])=>barisBar(j,c,Math.max(1,...perJenis.map(x=>x[1])))).join('')}</div>
   </div></div>
-  <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th><th>Batas U/S/T/B</th><th>Tanggal</th><th>Lokasi</th></tr>
+  <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th>${publik()?'':'<th>Nilai Ganti Rugi Pelepasan</th>'}<th>Batas U/S/T/B</th><th>Tanggal</th><th>Lokasi</th></tr>
   ${rows.map(r=>`<tr><td>${esc(r.jenis)}</td><td><b>${esc(r.nomor)}</b></td><td>${esc(r.nama)}</td><td>${maskNIK(r.nik)}</td>${publik()?'':'<td>'+esc(r.alamat)+'</td>'}
-    <td>${esc(r.asalTanah)}</td><td>${esc(r.desa)}</td><td>${esc(r.luas||'-')} m²</td><td>${[r.batasUtara,r.batasSelatan,r.batasTimur,r.batasBarat].some(Boolean)?esc([r.batasUtara||'-',r.batasSelatan||'-',r.batasTimur||'-',r.batasBarat||'-'].join(' / ')):'-'}</td><td>${esc(r.tanggal||'-')}</td>
-    <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${esc(r.linkMaps)}">🌐 Google Maps</a><br><span class="mut">${esc(r.koordinat)}</span>`:'-'}${r.kmzNama?'<br><span class="badge">📍 '+esc(r.kmzNama)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada data pada filter ini.</td></tr>'}
+    <td>${esc(r.asalTanah)}</td><td>${esc(r.desa)}</td><td>${esc(r.luas||'-')} m²</td>${publik()?'':'<td>'+(r.nilaiPelepasan?'<b>'+tampilRupiah(r.nilaiPelepasan)+'</b>':'-')+'</td>'}<td>${[r.batasUtara,r.batasSelatan,r.batasTimur,r.batasBarat].some(Boolean)?esc([r.batasUtara||'-',r.batasSelatan||'-',r.batasTimur||'-',r.batasBarat||'-'].join(' / ')):'-'}</td><td>${esc(r.tanggal||'-')}</td>
+    <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${esc(r.linkMaps)}">🌐 Google Maps</a><br><span class="mut">${esc(r.koordinat)}</span>`:'-'}${r.kmzNama?'<br><span class="badge">📍 '+esc(r.kmzNama)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="'+(publik()?10:12)+'" class="mut">Belum ada data pada filter ini.</td></tr>'}
   </table></div></div>`;
 }
 window.unduhRekap=fmt=>{
   const rows=dataRekap();
-  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)','Batas Utara','Batas Selatan','Batas Timur','Batas Barat','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps'];
-  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',r.batasUtara||'',r.batasSelatan||'',r.batasTimur||'',r.batasBarat||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'']);
+  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)',...(publik()?[]:['Nilai Ganti Rugi Pelepasan (Rp)']),'Batas Utara','Batas Selatan','Batas Timur','Batas Barat','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps'];
+  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',...(publik()?[]:[r.nilaiPelepasan||'']),r.batasUtara||'',r.batasSelatan||'',r.batasTimur||'',r.batasBarat||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'']);
   const tgl=new Date().toISOString().slice(0,10);
   if(fmt==='csv'){
     const csv=[kepala,...isi].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
