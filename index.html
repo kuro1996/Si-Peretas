@@ -1006,6 +1006,8 @@ function dataArsip(){
   [['penguasaan','suratPenguasaan'],['pelepasan','suratPelepasan'],['pembatalan','suratPembatalan']]
   .forEach(([jenis,kol])=>db[kol].forEach(x=>baris.push({
     jenis,id:x.id,nama:x.nama||'-',nik:x.nik||'',desa:x.desa||'-',
+    jenisKelamin:x.jenisKelamin||'',pekerjaan:x.pekerjaan||'',tempatLahir:x.tempatLahir||'',
+    tanggalLahir:x.tanggalLahir||'',agama:x.agama||'',statusPerkawinan:x.statusPerkawinan||'',
     nomor:x.nomor||'-',tanggal:x.tanggal||'',
     tahun:String(x.tanggal||'').slice(0,4)||'-',
     luas:x.luas||'',
@@ -1023,7 +1025,7 @@ function arsipTersaring(){
     if(filterArsip.tahun&&a.tahun!==filterArsip.tahun)return false;
     if(!q)return true;
     const kata=[a.nama,a.nomor,a.desa,LABEL_ARSIP[a.jenis],a.tahun,a.status,
-      publik()?'':a.nik].join(' ').toLowerCase();
+      publik()?'':[a.nik,a.jenisKelamin,a.pekerjaan,a.tempatLahir,a.agama,a.statusPerkawinan].join(' ')].join(' ').toLowerCase();
     return q.split(/\s+/).every(k=>kata.includes(k));
   });
 }
@@ -1047,24 +1049,28 @@ function isiArsip(){
     — menampilkan <b>${rows.length}</b> hasil${filterArsip.q||filterArsip.jenis||filterArsip.desa||filterArsip.tahun?' sesuai pencarian/filter':''}.
     ${publik()?'NIK termasking di mode publik.':'Klik baris arsip untuk preview, atau tombol Cetak Ulang untuk mencetak lagi suratnya.'}</p>
   <div class="tbl"><table>
-  <tr><th>Nama</th><th>NIK</th><th>Jenis</th><th>Desa</th><th>Tahun</th><th>Nomor Surat</th><th>Tanggal</th><th>Luas</th><th>Status</th><th></th></tr>
+  <tr><th>Nama</th><th>NIK</th>${publik()?'':'<th>Identitas</th>'}<th>Jenis</th><th>Desa</th><th>Tahun</th><th>Nomor Surat</th><th>Tanggal</th><th>Luas</th><th>Status</th><th></th></tr>
   ${rows.map(a=>`<tr class="arsip-row" title="${publik()?'Preview hanya untuk pengelola':'Klik untuk preview surat'}"
       onclick="bukaPreviewArsip('${a.jenis}','${a.id}')">
     <td><b>${esc(a.nama)}</b>${a.kmzNama?'<br><span class="badge">📍 '+esc(a.kmzNama)+'</span>':''}</td>
     <td>${maskNIK(a.nik)}</td>
+    ${publik()?'':'<td>'+esc(identitasTampil(a)||'-')+'</td>'}
     <td><span class="badge ${a.jenis==='pembatalan'?'draft':'ok'}">${esc(LABEL_ARSIP[a.jenis])}</span></td>
     <td>${esc(a.desa)}</td><td>${esc(a.tahun)}</td>
     <td class="arsip-nomor"><b>${esc(a.nomor)}</b></td><td class="arsip-tanggal">${esc(a.tanggal||'-')}</td>
     <td>${a.luas?esc(a.luas)+' m²':'-'}</td>
     <td><span class="badge ${a.status==='Sudah Dibatalkan'?'draft':'ok'}">${esc(a.status)}</span></td>
     <td><div class="arsip-aksi">${publik()?'':'<button class="act" onclick="event.stopPropagation();bukaPreviewArsip(\''+a.jenis+'\',\''+a.id+'\')">👁 Preview</button><button class="act" title="Cetak ulang surat ini" onclick="event.stopPropagation();cetakUlangArsip(\''+a.jenis+'\',\''+a.id+'\')">🖨 Cetak Ulang</button>'}</div></td></tr>`).join('')
-    ||'<tr><td colspan="10" class="mut">'+(semua.length
+    ||'<tr><td colspan="'+(publik()?10:11)+'" class="mut">'+(semua.length
       ?'Tidak ada arsip yang cocok dengan pencarian/filter. <button class="act" onclick="resetFilterArsip()">↩ Reset filter</button>'
       :'Belum ada arsip. Arsip terisi otomatis setelah surat Penguasaan, Pelepasan, atau Pembatalan diinput.')+'</td></tr>'}
   </table></div>`;
 }
 function renderArsip(){
-  const tahunList=[...new Set(dataArsip().map(a=>a.tahun).filter(t=>t&&t!=='-'))].sort().reverse();
+  /* Pilihan tahun selalu mencakup 2027 s.d. 10 tahun ke depan (2037),
+     walau belum ada data arsip pada tahun itu, ditambah tahun data lama. */
+  const tahunList=[...new Set([...dataArsip().map(a=>a.tahun).filter(t=>t&&t!=='-'),
+    ...Array.from({length:11},(_,i)=>String(2027+i))])].sort().reverse();
   $('#tab-arsip').innerHTML=`
   <div class="card"><h3>🗄️ Arsip Surat</h3>
     <p class="mut" style="margin-top:0">Catatan arsip otomatis dari data yang sudah diinput di
@@ -1710,6 +1716,36 @@ window.lepasNomorSurat=jenis=>{
 };
 window.batalFormSurat=jenis=>{render();};
 function batasTampil(nama,m2){const n=String(nama||'').trim(),v=String(m2||'').trim();return (n||'-')+(v?' ('+v+' m²)':'');}
+/* Data identitas pemohon (Penguasaan, Pelepasan, Pembatalan):
+   jenis kelamin, pekerjaan, tempat & tanggal lahir, agama, status
+   perkawinan. Pilihan otomatis (dropdown/datalist), pekerjaan bebas.
+   Detail pribadi ini tidak ditampilkan di mode publik. */
+const OPSI_JENIS_KELAMIN=['Laki-laki','Perempuan'];
+const OPSI_AGAMA=['Islam','Kristen','Katolik','Hindu','Buddha','Konghucu','Lainnya'];
+const OPSI_STATUS_PERKAWINAN=['Menikah','Belum Menikah','Cerai Hidup','Cerai Mati'];
+const SARAN_PEKERJAAN=['Petani','Pekebun','Nelayan','Pedagang','Wiraswasta','Pegawai Negeri Sipil (PNS)','TNI','Polri','Guru','Karyawan Swasta','Buruh','Ibu Rumah Tangga','Pelajar/Mahasiswa','Pensiunan','Lainnya'];
+const opsiPilih=(arr,placeholder)=>'<option value="">'+placeholder+'</option>'+arr.map(v=>'<option>'+v+'</option>').join('');
+function formIdentitasHtml(jenis){
+  return '<div><label>Jenis Kelamin</label><select name="jenisKelamin">'+opsiPilih(OPSI_JENIS_KELAMIN,'Pilih jenis kelamin…')+'</select></div>'
+  +'<div><label>Pekerjaan</label><input name="pekerjaan" list="dl-pekerjaan-'+jenis+'" placeholder="Pilih saran atau ketik bebas…"><datalist id="dl-pekerjaan-'+jenis+'">'+SARAN_PEKERJAAN.map(v=>'<option value="'+v+'">').join('')+'</datalist></div>'
+  +'<div><label>Tempat Lahir</label><input name="tempatLahir" placeholder="mis. Simpang Katis"></div>'
+  +'<div><label>Tanggal Lahir</label><input name="tanggalLahir" type="date"></div>'
+  +'<div><label>Agama</label><select name="agama">'+opsiPilih(OPSI_AGAMA,'Pilih agama…')+'</select></div>'
+  +'<div><label>Status Perkawinan</label><select name="statusPerkawinan">'+opsiPilih(OPSI_STATUS_PERKAWINAN,'Pilih status…')+'</select></div>';
+}
+function ttlTampil(x){
+  const tgl=x.tanggalLahir?new Date(x.tanggalLahir+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
+  return [x.tempatLahir,tgl].filter(Boolean).join(', ');
+}
+function identitasTampil(x){
+  return [x.jenisKelamin,ttlTampil(x)?'Lahir: '+ttlTampil(x):'',x.agama,x.statusPerkawinan,x.pekerjaan].filter(Boolean).join(' · ');
+}
+function barisIdentitasSurat(x){
+  const rows=[['Jenis Kelamin',x.jenisKelamin],['Tempat, Tanggal Lahir',ttlTampil(x)],
+    ['Agama',x.agama],['Status Perkawinan',x.statusPerkawinan],['Pekerjaan',x.pekerjaan]]
+    .filter(([,v])=>String(v||'').trim());
+  return rows.map(([k,v])=>'<tr><td>'+k+'</td><td>: '+esc(v)+'</td></tr>').join('');
+}
 function adaBatas(x){return ['batasUtara','batasSelatan','batasTimur','batasBarat','batasUtaraM2','batasSelatanM2','batasTimurM2','batasBaratM2'].some(k=>String(x[k]||'').trim());}
 function renderSurat(jenis){
   const {kol,label,tab}=JENIS_SURAT[jenis];
@@ -1730,6 +1766,7 @@ function renderSurat(jenis){
     +'<div><label>Nama*</label><input name="nama" required></div>'
     +'<div><label>NIK* (16 digit)</label><input name="nik" required inputmode="numeric" maxlength="16"></div>'
     +'<div><label>Alamat*</label><input name="alamat" required></div>'
+    +formIdentitasHtml(jenis)
     +'<div><label>Asal tanah* (input manual)</label><input name="asalTanah" required placeholder="mis. warisan / jual beli / garapan"></div>'
     +`<div><label>Desa*</label><select name="desa">${opsiDesa()}</select></div>`
     +'<div><label>Luas berapa (m²)</label><input name="luas" inputmode="decimal" placeholder="mis. 1200"></div>'
@@ -1752,7 +1789,7 @@ function renderSurat(jenis){
     ${x.kmzNama?`<br><span class="badge">📍 ${esc(x.kmzNama)}</span><br><span class="mut">${(x.kmzTitik||[]).length} titik${(x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':''}</span>`:''}
     ${(x.lat&&x.lng)||x.kmzId?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
     <td class="row">${publik()?'':`<button class="act" onclick="previewSurat('${jenis}','${x.id}')">👁 Preview</button><button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="'+(10+(publik()?0:1)+(jenis==='pelepasan'&&!publik()?1:0))+'" class="mut">Belum ada surat tercatat.</td></tr>'}
-  </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap'+(jenis==='pelepasan'?' dan nilai ganti rugi pelepasan':'')+' tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
+  </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap, data identitas'+(jenis==='pelepasan'?' dan nilai ganti rugi pelepasan':'')+' tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
     for(const k of ['batasUtaraM2','batasSelatanM2','batasTimurM2','batasBaratM2']){const v=String(d[k]||'').trim().replace(',','.');if(v&&!(Number(v)>=0))return alert('Nilai m² batas harus berupa angka.');d[k]=v;}
@@ -1821,6 +1858,7 @@ function htmlSuratUmum(jenis,x){
   <p>Yang bertanda tangan di bawah ini:</p>
   <table><tr><td width="160">Nama</td><td>: ${esc(x.nama||'-')}</td></tr>
   <tr><td>NIK</td><td>: ${esc(x.nik||'-')}</td></tr>
+  ${barisIdentitasSurat(x)}
   <tr><td>Alamat</td><td>: ${esc(x.alamat||'-')}</td></tr></table>
   <p style="text-align:justify">Dengan ini menyatakan ${jenis==='penguasaan'?'menguasai secara fisik':'melepaskan penguasaan fisik atas'} bidang tanah
   di Desa ${esc(x.desa||'-')}, Kecamatan Simpang Katis, Kabupaten Bangka Tengah${x.luas?', seluas ± '+esc(x.luas)+' m²':''},
@@ -1845,7 +1883,7 @@ window.previewSurat=(jenis,id)=>{
     judul:'Preview '+label,html:htmlSuratUmum(jenis,x),
     namaFile:'Surat-'+jenis+'-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-'),
     detail:[['Jenis Surat',label],['Nomor',x.nomor],['Tanggal',x.tanggal||'-'],['Desa',x.desa],['Luas',(x.luas||'-')+' m²']],
-    tujuan:[['a.n.',x.nama],['Alamat',x.alamat],['Desa / Kecamatan',(x.desa||'-')+' / Simpang Katis']],
+    tujuan:[['a.n.',x.nama],['Identitas',identitasTampil(x)||'-'],['Alamat',x.alamat],['Desa / Kecamatan',(x.desa||'-')+' / Simpang Katis']],
     lampiran:x.kmzNama?1:0});
 };
 window.cetakSurat=(jenis,id)=>{
@@ -1881,6 +1919,7 @@ function renderPembatalan(){
     +'<div><label>Nama*</label><input name="nama" required></div>'
     +'<div><label>NIK* (16 digit)</label><input name="nik" required inputmode="numeric" maxlength="16"></div>'
     +'<div><label>Alamat*</label><input name="alamat" required></div>'
+    +formIdentitasHtml('pembatalan')
     +`<div><label>Desa*</label><select name="desa">${opsiDesa()}</select></div>`
     +'<div style="grid-column:1/-1"><label>Nomor Surat Kepala Desa (dasar permohonan pembatalan)</label><input name="nomorSuratKepalaDesa" placeholder="mis. 593.0/…/2027 — pisahkan dengan koma bila lebih dari satu"></div>'
     +'<div style="grid-column:1/-1"><label>Rincian Surat Tanah yang Dibatalkan</label><div id="rincian-pembatalan"></div>'
@@ -1910,7 +1949,7 @@ function renderPembatalan(){
     ${publik()?'':'<td>'+esc(x.alasanPembatalan||'-')+'</td><td>'+esc(x.luas||'-')+' m²'+(adaBatas(x)?'<br>U: '+esc(batasTampil(x.batasUtara,x.batasUtaraM2))+'<br>S: '+esc(batasTampil(x.batasSelatan,x.batasSelatanM2))+'<br>T: '+esc(batasTampil(x.batasTimur,x.batasTimurM2))+'<br>B: '+esc(batasTampil(x.batasBarat,x.batasBaratM2)):'')+'</td>'}
     <td>${esc(x.tanggal||'-')}</td>
     <td class="row">${publik()?'':`<button class="act" onclick="previewPembatalan('${x.id}')">👁 Preview</button><button class="act" onclick="cetakPembatalan('${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahPembatalan('${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('suratPembatalan','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="'+(publik()?7:10)+'" class="mut">Belum ada surat pembatalan tercatat.</td></tr>'}
-  </table></div>${publik()?'<p class="mut">🔒 Alamat dan alasan pembatalan tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
+  </table></div>${publik()?'<p class="mut">🔒 Alamat, data identitas, dan alasan pembatalan tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   if(!publik())isiBarisRincianPembatalan([{nama:'',luas:'',nomorPenguasaan:'',nomorPelepasan:''}]);
   const f=$('#f-pembatalan'); if(f)f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));delete d.nomor;
     d.catatanBsre=d.catatanBsre?'1':'';
@@ -2005,6 +2044,7 @@ function htmlPembatalan(x){
   <tr><td>PANGKAT/GOL.</td><td>:</td><td>${esc((x.pangkatCamat||'………………………………').toUpperCase())}</td></tr>
   <tr><td>NIP</td><td>:</td><td>${esc(x.nipCamat||'………………………………')}</td></tr>
   <tr><td>JABATAN</td><td>:</td><td>${esc(jabatan.toUpperCase())}</td></tr></table>
+  ${identitasTampil(x)?'<p style="margin:0 0 6px">Identitas pemohon (a.n. '+esc(x.nama||'…………')+') :</p><table style="margin-bottom:12px"><tr><td width="180">NIK</td><td>: '+esc(x.nik||'-')+'</td></tr>'+barisIdentitasSurat(x)+'<tr><td>Alamat</td><td>: '+esc(x.alamat||'-')+'</td></tr></table>':''}
   <p style="text-align:justify">Berdasarkan Surat Kepala Desa ${esc(x.desa||'…………')} Nomor : ${esc(x.nomorSuratKepalaDesa||'………………………………')} Tentang Permohonan Pembatalan Surat Tanah dengan luas ${daftarLuas}, yang berlokasi di Desa ${esc(x.desa||'…………')} a.n ${esc(x.nama||'…………')} Desa ${esc(x.desa||'…………')} Kecamatan Simpang Katis dengan rincian sebagai berikut :</p>
   <table class="rincian"><tr><th width="36">No</th><th>Nama</th><th>Luas</th><th>Nomor SPPFBT</th><th>Nomor SPPPFBT</th></tr>
   ${rincian.map((r,i)=>`<tr><td style="text-align:center">${i+1}.</td><td>${esc(r.nama||x.nama||'-')}</td><td>${luasTampilPembatalan(r.luas)}</td><td>${esc(r.nomorPenguasaan||'-')}</td><td>${esc(r.nomorPelepasan||'-')}</td></tr>`).join('')}
@@ -2091,7 +2131,7 @@ function tampilPreviewPembatalan(x){
       ['Tanggal',x.tanggal||'-'],['Desa',x.desa],
       ['Dasar Surat Kepala Desa',x.nomorSuratKepalaDesa||'-'],
       ['Penandatangan',(x.namaCamat||'-')+' ('+(x.jabatanCamat||'Camat Simpang Katis')+')']],
-    tujuan:[['a.n.',x.nama],['Alamat',x.alamat],
+    tujuan:[['a.n.',x.nama],['Identitas',identitasTampil(x)||'-'],['Alamat',x.alamat],
       ['Desa / Kecamatan',(x.desa||'-')+' / Simpang Katis'],
       ['Surat yang Dibatalkan',rincianPembatalan(x).map(r=>[r.nomorPenguasaan?'SPPFBT '+r.nomorPenguasaan:'',r.nomorPelepasan?'SPPPFBT '+r.nomorPelepasan:''].filter(Boolean).join(' · ')).join(' | ')||'-']],
     lampiran:0});
@@ -2144,11 +2184,11 @@ window.cetakPembatalan=id=>{const x=db.suratPembatalan.find(y=>y.id===id);if(!x)
 let filterRekap={desa:'',jenis:'',tahun:''};
 function dataRekap(){
   const baris=[];
-  db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik (SPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',batasUtaraM2:x.batasUtaraM2||'',batasSelatanM2:x.batasSelatanM2||'',batasTimurM2:x.batasTimurM2||'',batasBaratM2:x.batasBaratM2||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
-  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,nilaiPelepasan:parseRupiah(x.nilaiPelepasan),batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',batasUtaraM2:x.batasUtaraM2||'',batasSelatanM2:x.batasSelatanM2||'',batasTimurM2:x.batasTimurM2||'',batasBaratM2:x.batasBaratM2||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
-  db.suratPembatalan.forEach(x=>baris.push({jenis:'Surat Pembatalan',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:publik()?'Pembatalan surat':('Membatalkan: '+[x.nomorPenguasaan?'Penguasaan '+x.nomorPenguasaan:'',x.nomorPelepasan?'Pelepasan '+x.nomorPelepasan:''].filter(Boolean).join('; ')),desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',batasUtaraM2:x.batasUtaraM2||'',batasSelatanM2:x.batasSelatanM2||'',batasTimurM2:x.batasTimurM2||'',batasBaratM2:x.batasBaratM2||'',tanggal:x.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:'',nomorPenguasaan:x.nomorPenguasaan||'',nomorPelepasan:x.nomorPelepasan||'',alasanPembatalan:publik()?'':(x.alasanPembatalan||''),tanggalSuratDibatalkan:x.tanggalSuratDibatalkan||'',namaCamat:x.namaCamat||'',nomorSuratKepalaDesa:publik()?'':(x.nomorSuratKepalaDesa||''),rincianPembatalan:publik()?'':rincianPembatalan(x).map(r=>[r.nama,r.luas?r.luas+' m2':'',r.nomorPenguasaan?'SPPFBT '+r.nomorPenguasaan:'',r.nomorPelepasan?'SPPPFBT '+r.nomorPelepasan:''].filter(Boolean).join(' · ')).join(' | ')}));
-  db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,batasUtara:b.utara||'',batasSelatan:b.selatan||'',batasTimur:b.timur||'',batasBarat:b.barat||'',batasUtaraM2:'',batasSelatanM2:'',batasTimurM2:'',batasBaratM2:'',tanggal:'',lat:b.lat,lng:b.lng,kmzNama:'',koordinat:b.lat&&b.lng?b.lat+', '+b.lng:'',linkMaps:b.lat&&b.lng?gmapLink(b.lat+','+b.lng):''}));
-  db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',batasUtara:'',batasSelatan:'',batasTimur:'',batasBarat:'',batasUtaraM2:'',batasSelatanM2:'',batasTimurM2:'',batasBaratM2:'',tanggal:t.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:''}));
+  db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik (SPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,jenisKelamin:x.jenisKelamin||'',pekerjaan:x.pekerjaan||'',tempatLahir:x.tempatLahir||'',tanggalLahir:x.tanggalLahir||'',agama:x.agama||'',statusPerkawinan:x.statusPerkawinan||'',asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',batasUtaraM2:x.batasUtaraM2||'',batasSelatanM2:x.batasSelatanM2||'',batasTimurM2:x.batasTimurM2||'',batasBaratM2:x.batasBaratM2||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,jenisKelamin:x.jenisKelamin||'',pekerjaan:x.pekerjaan||'',tempatLahir:x.tempatLahir||'',tanggalLahir:x.tanggalLahir||'',agama:x.agama||'',statusPerkawinan:x.statusPerkawinan||'',asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,nilaiPelepasan:parseRupiah(x.nilaiPelepasan),batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',batasUtaraM2:x.batasUtaraM2||'',batasSelatanM2:x.batasSelatanM2||'',batasTimurM2:x.batasTimurM2||'',batasBaratM2:x.batasBaratM2||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.suratPembatalan.forEach(x=>baris.push({jenis:'Surat Pembatalan',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,jenisKelamin:x.jenisKelamin||'',pekerjaan:x.pekerjaan||'',tempatLahir:x.tempatLahir||'',tanggalLahir:x.tanggalLahir||'',agama:x.agama||'',statusPerkawinan:x.statusPerkawinan||'',asalTanah:publik()?'Pembatalan surat':('Membatalkan: '+[x.nomorPenguasaan?'Penguasaan '+x.nomorPenguasaan:'',x.nomorPelepasan?'Pelepasan '+x.nomorPelepasan:''].filter(Boolean).join('; ')),desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',batasUtaraM2:x.batasUtaraM2||'',batasSelatanM2:x.batasSelatanM2||'',batasTimurM2:x.batasTimurM2||'',batasBaratM2:x.batasBaratM2||'',tanggal:x.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:'',nomorPenguasaan:x.nomorPenguasaan||'',nomorPelepasan:x.nomorPelepasan||'',alasanPembatalan:publik()?'':(x.alasanPembatalan||''),tanggalSuratDibatalkan:x.tanggalSuratDibatalkan||'',namaCamat:x.namaCamat||'',nomorSuratKepalaDesa:publik()?'':(x.nomorSuratKepalaDesa||''),rincianPembatalan:publik()?'':rincianPembatalan(x).map(r=>[r.nama,r.luas?r.luas+' m2':'',r.nomorPenguasaan?'SPPFBT '+r.nomorPenguasaan:'',r.nomorPelepasan?'SPPPFBT '+r.nomorPelepasan:''].filter(Boolean).join(' · ')).join(' | ')}));
+  db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',jenisKelamin:'',pekerjaan:'',tempatLahir:'',tanggalLahir:'',agama:'',statusPerkawinan:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,batasUtara:b.utara||'',batasSelatan:b.selatan||'',batasTimur:b.timur||'',batasBarat:b.barat||'',batasUtaraM2:'',batasSelatanM2:'',batasTimurM2:'',batasBaratM2:'',tanggal:'',lat:b.lat,lng:b.lng,kmzNama:'',koordinat:b.lat&&b.lng?b.lat+', '+b.lng:'',linkMaps:b.lat&&b.lng?gmapLink(b.lat+','+b.lng):''}));
+  db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',jenisKelamin:'',pekerjaan:'',tempatLahir:'',tanggalLahir:'',agama:'',statusPerkawinan:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',batasUtara:'',batasSelatan:'',batasTimur:'',batasBarat:'',batasUtaraM2:'',batasSelatanM2:'',batasTimurM2:'',batasBaratM2:'',tanggal:t.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:''}));
   return baris.filter(r=>(!filterRekap.desa||r.desa===filterRekap.desa)
     &&(!filterRekap.jenis||r.jenis===filterRekap.jenis)
     &&(!filterRekap.tahun||String(r.tanggal||'').startsWith(filterRekap.tahun)));
@@ -2173,16 +2213,16 @@ function renderRekap(){
     <div><h3>Total per Desa</h3>${perDesa.map(([n,c])=>barisBar(n,c,Math.max(1,...perDesa.map(x=>x[1])))).join('')}</div>
     <div><h3>Total per Jenis</h3>${perJenis.map(([j,c])=>barisBar(j,c,Math.max(1,...perJenis.map(x=>x[1])))).join('')}</div>
   </div></div>
-  <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th>${publik()?'':'<th>Nilai Ganti Rugi Pelepasan</th>'}<th>Batas U/S/T/B</th><th>Tanggal</th><th>Lokasi</th></tr>
-  ${rows.map(r=>`<tr><td>${esc(r.jenis)}</td><td><b>${esc(r.nomor)}</b></td><td>${esc(r.nama)}</td><td>${maskNIK(r.nik)}</td>${publik()?'':'<td>'+esc(r.alamat)+'</td>'}
+  <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th><th>Identitas</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th>${publik()?'':'<th>Nilai Ganti Rugi Pelepasan</th>'}<th>Batas U/S/T/B</th><th>Tanggal</th><th>Lokasi</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.jenis)}</td><td><b>${esc(r.nomor)}</b></td><td>${esc(r.nama)}</td><td>${maskNIK(r.nik)}</td>${publik()?'':'<td>'+esc(r.alamat)+'</td><td>'+esc(identitasTampil(r)||'-')+'</td>'}
     <td>${esc(r.asalTanah)}</td><td>${esc(r.desa)}</td><td>${esc(r.luas||'-')} m²</td>${publik()?'':'<td>'+(r.nilaiPelepasan?'<b>'+tampilRupiah(r.nilaiPelepasan)+'</b>':'-')+'</td>'}<td>${adaBatas(r)?esc([batasTampil(r.batasUtara,r.batasUtaraM2),batasTampil(r.batasSelatan,r.batasSelatanM2),batasTampil(r.batasTimur,r.batasTimurM2),batasTampil(r.batasBarat,r.batasBaratM2)].join(' / ')):'-'}</td><td>${esc(r.tanggal||'-')}</td>
-    <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${esc(r.linkMaps)}">🌐 Google Maps</a><br><span class="mut">${esc(r.koordinat)}</span>`:'-'}${r.kmzNama?'<br><span class="badge">📍 '+esc(r.kmzNama)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="'+(publik()?10:12)+'" class="mut">Belum ada data pada filter ini.</td></tr>'}
+    <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${esc(r.linkMaps)}">🌐 Google Maps</a><br><span class="mut">${esc(r.koordinat)}</span>`:'-'}${r.kmzNama?'<br><span class="badge">📍 '+esc(r.kmzNama)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="'+(publik()?10:13)+'" class="mut">Belum ada data pada filter ini.</td></tr>'}
   </table></div></div>`;
 }
 window.unduhRekap=fmt=>{
   const rows=dataRekap();
-  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)',...(publik()?[]:['Nilai Ganti Rugi Pelepasan (Rp)']),'Batas Utara','Batas Utara (m2)','Batas Selatan','Batas Selatan (m2)','Batas Timur','Batas Timur (m2)','Batas Barat','Batas Barat (m2)','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps','Nomor Penguasaan Dibatalkan','Nomor Pelepasan Dibatalkan',...(publik()?[]:['Alasan Pembatalan']),'Tanggal Surat Dibatalkan','Nama Camat',...(publik()?[]:['Nomor Surat Kepala Desa','Rincian Pembatalan'])];
-  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',...(publik()?[]:[r.nilaiPelepasan||'']),r.batasUtara||'',r.batasUtaraM2||'',r.batasSelatan||'',r.batasSelatanM2||'',r.batasTimur||'',r.batasTimurM2||'',r.batasBarat||'',r.batasBaratM2||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'',r.nomorPenguasaan||'',r.nomorPelepasan||'',...(publik()?[]:[r.alasanPembatalan||'']),r.tanggalSuratDibatalkan||'',r.namaCamat||'',...(publik()?[]:[r.nomorSuratKepalaDesa||'',r.rincianPembatalan||''])]);
+  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat','Jenis Kelamin','Pekerjaan','Tempat Lahir','Tanggal Lahir','Agama','Status Perkawinan']),'Asal Tanah/Keterangan','Desa','Luas (m2)',...(publik()?[]:['Nilai Ganti Rugi Pelepasan (Rp)']),'Batas Utara','Batas Utara (m2)','Batas Selatan','Batas Selatan (m2)','Batas Timur','Batas Timur (m2)','Batas Barat','Batas Barat (m2)','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps','Nomor Penguasaan Dibatalkan','Nomor Pelepasan Dibatalkan',...(publik()?[]:['Alasan Pembatalan']),'Tanggal Surat Dibatalkan','Nama Camat',...(publik()?[]:['Nomor Surat Kepala Desa','Rincian Pembatalan'])];
+  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat,r.jenisKelamin||'',r.pekerjaan||'',r.tempatLahir||'',r.tanggalLahir||'',r.agama||'',r.statusPerkawinan||'']),r.asalTanah,r.desa,r.luas||'',...(publik()?[]:[r.nilaiPelepasan||'']),r.batasUtara||'',r.batasUtaraM2||'',r.batasSelatan||'',r.batasSelatanM2||'',r.batasTimur||'',r.batasTimurM2||'',r.batasBarat||'',r.batasBaratM2||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'',r.nomorPenguasaan||'',r.nomorPelepasan||'',...(publik()?[]:[r.alasanPembatalan||'']),r.tanggalSuratDibatalkan||'',r.namaCamat||'',...(publik()?[]:[r.nomorSuratKepalaDesa||'',r.rincianPembatalan||''])]);
   const tgl=new Date().toISOString().slice(0,10);
   if(fmt==='csv'){
     const csv=[kepala,...isi].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
