@@ -2329,8 +2329,8 @@ function renderDashboard(){
   <div class="charts">
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div>
       ${bidang.length?'<canvas id="chartStatus" height="200" style="width:100%"></canvas>':`<div class="empty-state"><img src="icons/bidang.svg" alt=""><h4>Belum ada data bidang</h4><p>Grafik status akan muncul otomatis setelah bidang tanah pertama ditambahkan atau diimpor dari KMZ.</p></div>`}</div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Komposisi Jenis Alas Hak</h3><span class="badge ok">Aktif</span></div>
-      ${bidang.length?'<canvas id="chartAlas" height="200" style="width:100%"></canvas>':`<div class="empty-state"><img src="icons/penguasaan.svg" alt=""><h4>Belum ada alas hak tercatat</h4><p>Komposisi SHM, girik, SKT, dan jenis alas hak lain akan tampil di sini setelah data bidang terisi.</p></div>`}</div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Grafik Surat: Penguasaan · Pelepasan · Pembatalan</h3><span class="badge ok">${db.suratPenguasaan.length+db.suratPelepasan.length+db.suratPembatalan.length} surat</span></div>
+      ${(db.suratPenguasaan.length+db.suratPelepasan.length+db.suratPembatalan.length)?'<canvas id="chartSurat" height="200" style="width:100%"></canvas>':`<div class="empty-state"><img src="icons/penguasaan.svg" alt=""><h4>Belum ada surat tercatat</h4><p>Grafik Penguasaan, Pelepasan, dan Pembatalan akan muncul otomatis setelah surat pertama diinput.</p></div>`}</div>
   </div>
   <div class="card"><h3>Bidang Tanah Terbaru</h3>
     ${terbaru.length?`<div class="tbl"><table><tr><th>Nama</th><th>Lokasi</th><th>Luas</th><th>Alas hak</th><th>Status</th></tr>
@@ -2348,14 +2348,16 @@ function renderDashboard(){
     data.forEach((d,i)=>{const bw=Math.min(90,(W-80)/data.length*.55),cx=50+(W-70)*(i+.5)/data.length,h=(H-60)*d[1]/mx;
       x.fillStyle=d[2];x.beginPath();x.roundRect(cx-bw/2,H-40-h,bw,Math.max(h,2),6);x.fill();
       x.fillStyle='#334155';x.textAlign='center';x.fillText(d[0],cx,H-18);x.fillText(d[1],cx,H-48-h);x.textAlign='left';});}
-  const ca=$('#chartAlas');if(ca){const x=ca.getContext('2d');ca.width=ca.clientWidth*2;ca.height=400;x.scale(2,2);
-    const W=ca.clientWidth,H=200,ent=Object.entries(jenis),tot=Math.max(1,ent.reduce((a,e)=>a+e[1],0));
-    const warna=['#2563eb','#10b981','#f59e0b','#f43f5e','#8b5cf6','#06b6d4'];let a0=-Math.PI/2;
-    if(!ent.length){x.strokeStyle='#e2e8f0';x.lineWidth=26;x.beginPath();x.arc(W/2-70,H/2,62,0,7);x.stroke();}
-    ent.forEach((e,i)=>{const a1=a0+Math.PI*2*e[1]/tot;x.strokeStyle=warna[i%6];x.lineWidth=26;
-      x.beginPath();x.arc(W/2-70,H/2,62,a0+.02,a1-.02);x.stroke();a0=a1;
-      x.fillStyle=warna[i%6];x.fillRect(W/2+30,34+i*26,12,12);x.fillStyle='#334155';x.font='12px Poppins,sans-serif';
-      x.fillText(e[0]+' ('+e[1]+')',W/2+50,44+i*26);});}
+  const ca=$('#chartSurat');if(ca){const x=ca.getContext('2d');ca.width=ca.clientWidth*2;ca.height=400;x.scale(2,2);
+    const W=ca.clientWidth,H=200,ent=[['Penguasaan',db.suratPenguasaan.length],['Pelepasan',db.suratPelepasan.length],['Pembatalan',db.suratPembatalan.length]],tot=Math.max(1,ent.reduce((a,e)=>a+e[1],0));
+    const warna=['#2563eb','#059669','#dc2626'];let a0=-Math.PI/2;
+    ent.forEach((e,i)=>{if(e[1]>0){const a1=a0+Math.PI*2*e[1]/tot;x.strokeStyle=warna[i];x.lineWidth=26;
+      x.beginPath();x.arc(W/2-80,H/2,62,a0+.02,Math.max(a0+.03,a1-.02));x.stroke();a0=a1;}
+      x.fillStyle=warna[i];x.beginPath();x.roundRect(W/2+20,44+i*38,14,14,4);x.fill();x.fillStyle='#0f2a5c';x.font='700 13px Poppins,sans-serif';
+      x.fillText(e[0],W/2+42,56+i*38);x.fillStyle='#64748b';x.font='12px Poppins,sans-serif';
+      x.fillText(e[1]+' surat ('+Math.round(e[1]/tot*100)+'%)',W/2+42,72+i*38);});
+    x.fillStyle='#0f2a5c';x.font='900 24px Poppins,sans-serif';x.textAlign='center';x.fillText(tot,W/2-80,H/2+2);
+    x.fillStyle='#64748b';x.font='11px Poppins,sans-serif';x.fillText('total surat',W/2-80,H/2+20);x.textAlign='left';}
 
 }
 
