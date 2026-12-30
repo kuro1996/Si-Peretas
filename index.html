@@ -1527,7 +1527,12 @@ const JENIS_SURAT={
   pelepasan:{kol:'suratPelepasan',label:'Surat Pernyataan Penguasaan Pelepasan Fisik Bidang Tanah (SPPPFBT)',tab:'tab-pelepasan'},
   pembatalan:{kol:'suratPembatalan',label:'Surat Pernyataan Pembatalan Surat Tanah',tab:'tab-pembatalan'}
 };
-const nomorSurat=n=>'500.17.2/'+String(n).padStart(4,'0')+'/19.04.04/2027';
+/* Penomoran: penguasaan/pelepasan 500.17.2/0001/19.04.04/2027;
+   pembatalan khusus 500.17.2.3/1/19.04.04/2027 (nomor urut di tengah,
+   tanpa nol di depan, mengikuti contoh surat pembatalan). */
+const nomorSurat=(n,jenis)=>jenis==='pembatalan'
+  ?'500.17.2.3/'+n+'/19.04.04/2027'
+  :'500.17.2/'+String(n).padStart(4,'0')+'/19.04.04/2027';
 /* Nilai ganti rugi pelepasan (khusus SPPPFBT): simpan angka murni,
    tampil format rupiah, terbilang otomatis untuk cetak surat. */
 const parseRupiah=v=>{const d=String(v??'').replace(/[^0-9]/g,'');return d?Number(d):'';};
@@ -1566,23 +1571,23 @@ window.formatInputRupiah=el=>{
 function seqBerikutnya(jenis){
   const {kol}=JENIS_SURAT[jenis];
   let n=Math.max(db.counterSurat[jenis]+1,1);
-  while(db[kol].some(x=>x.nomor===nomorSurat(n)))n++;
+  while(db[kol].some(x=>x.nomor===nomorSurat(n,jenis)))n++;
   return n;
 }
 window.autoNomorSurat=jenis=>{
   const f=$('#f-'+jenis);if(!f)return;
   if(f.elements.id.value)return alert('Sedang mengubah surat lama: nomor tidak berubah.');
   if(!db.nomorTerkunci[jenis]){db.nomorTerkunci[jenis]=seqBerikutnya(jenis);simpan();
-    audit(JENIS_SURAT[jenis].kol,'auto-nomor',nomorSurat(db.nomorTerkunci[jenis]));simpan();}
-  f.elements.nomor.value=nomorSurat(db.nomorTerkunci[jenis]);
+    audit(JENIS_SURAT[jenis].kol,'auto-nomor',nomorSurat(db.nomorTerkunci[jenis],jenis));simpan();}
+  f.elements.nomor.value=nomorSurat(db.nomorTerkunci[jenis],jenis);
   const st=$('#nomor-status-'+jenis);
-  if(st)st.innerHTML='🔒 Nomor <b>'+nomorSurat(db.nomorTerkunci[jenis])+'</b> terkunci untuk surat ini. Isi data lalu klik Simpan. Nomor tetap tersimpan walau halaman ditutup/dimuat ulang.';
+  if(st)st.innerHTML='🔒 Nomor <b>'+nomorSurat(db.nomorTerkunci[jenis],jenis)+'</b> terkunci untuk surat ini. Isi data lalu klik Simpan. Nomor tetap tersimpan walau halaman ditutup/dimuat ulang.';
   const lepas=$('#lepas-nomor-'+jenis);if(lepas)lepas.style.display='';
   f.elements.nama.focus();
 };
 window.lepasNomorSurat=jenis=>{
   const f=$('#f-'+jenis);if(!f||f.elements.id.value)return;
-  if(db.nomorTerkunci[jenis]&&!confirm('Lepas nomor '+nomorSurat(db.nomorTerkunci[jenis])+'? Nomor ini bisa diambil lagi dengan tombol Auto.'))return;
+  if(db.nomorTerkunci[jenis]&&!confirm('Lepas nomor '+nomorSurat(db.nomorTerkunci[jenis],jenis)+'? Nomor ini bisa diambil lagi dengan tombol Auto.'))return;
   db.nomorTerkunci[jenis]=null;simpan();render();
 };
 window.batalFormSurat=jenis=>{render();};
@@ -1592,7 +1597,7 @@ function renderSurat(jenis){
   const {kol,label,tab}=JENIS_SURAT[jenis];
   const list=db[kol];
   const terkunci=db.nomorTerkunci[jenis];
-  const berikut=nomorSurat(terkunci||seqBerikutnya(jenis));
+  const berikut=nomorSurat(terkunci||seqBerikutnya(jenis),jenis);
   $('#'+tab).innerHTML=`
   ${publik()?'':'<div class="card"><h3>📜 Input '+label+'</h3>'
     +'<p class="mut">Alur nomor: klik tombol <b>Auto</b> dulu untuk mengambil &amp; mengunci nomor, nomor tampil di kolom Nomor Surat, isi data, baru klik <b>Simpan</b>.</p>'
@@ -1653,9 +1658,9 @@ function renderSurat(jenis){
       if(!d.kmzNama){d.kmzId=x.kmzId;d.kmzNama=x.kmzNama;d.kmzTitik=x.kmzTitik;d.kmzPoligon=x.kmzPoligon;}
       Object.assign(x,d,{nomor});audit(kol,'ubah',nomor+' '+d.nama);}
     else{const seq=db.nomorTerkunci[jenis];
-      if(list.some(x=>x.nomor===nomorSurat(seq)))return alert('Nomor '+nomorSurat(seq)+' sudah dipakai. Lepas nomor lalu klik Auto lagi.');
+      if(list.some(x=>x.nomor===nomorSurat(seq,jenis)))return alert('Nomor '+nomorSurat(seq,jenis)+' sudah dipakai. Lepas nomor lalu klik Auto lagi.');
       db.counterSurat[jenis]=Math.max(db.counterSurat[jenis],seq);db.nomorTerkunci[jenis]=null;
-      d.id=uid();d.nomor=nomorSurat(seq);
+      d.id=uid();d.nomor=nomorSurat(seq,jenis);
       if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
       list.push(d);audit(kol,'tambah',d.nomor+' '+d.nama);}
     simpan();render();
@@ -1717,7 +1722,7 @@ window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[k
 function renderPembatalan(){
   const jenis='pembatalan',kol='suratPembatalan',label=JENIS_SURAT.pembatalan.label;
   const list=db[kol],terkunci=db.nomorTerkunci[jenis];
-  const berikut=nomorSurat(terkunci||seqBerikutnya(jenis));
+  const berikut=nomorSurat(terkunci||seqBerikutnya(jenis),jenis);
   const opsiNomor=(arr)=>arr.map(x=>esc(x.nomor)).join('|');
   $('#tab-pembatalan').innerHTML=`
   ${publik()?'':'<div class="card"><h3>🚫 Input '+label+'</h3>'
@@ -1779,9 +1784,9 @@ function renderPembatalan(){
     if(d.id){const x=list.find(y=>y.id===d.id);const nomor=x.nomor;
       Object.assign(x,d,{nomor});audit(kol,'ubah',nomor+' '+d.nama);}
     else{const seq=db.nomorTerkunci[jenis];
-      if(list.some(x=>x.nomor===nomorSurat(seq)))return alert('Nomor '+nomorSurat(seq)+' sudah dipakai. Lepas nomor lalu klik Auto lagi.');
+      if(list.some(x=>x.nomor===nomorSurat(seq,jenis)))return alert('Nomor '+nomorSurat(seq,jenis)+' sudah dipakai. Lepas nomor lalu klik Auto lagi.');
       db.counterSurat[jenis]=Math.max(db.counterSurat[jenis],seq);db.nomorTerkunci[jenis]=null;
-      d.id=uid();d.nomor=nomorSurat(seq);
+      d.id=uid();d.nomor=nomorSurat(seq,jenis);
       if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
       list.push(d);audit(kol,'tambah',d.nomor+' '+d.nama);}
     simpan();render();};
@@ -1892,7 +1897,7 @@ window.previewPembatalanForm=()=>{
   const d=Object.fromEntries(new FormData(f));
   d.catatanBsre=d.catatanBsre?'1':'';
   d.rincian=ambilRincianPembatalan();
-  if(!d.nomor)d.nomor=nomorSurat(db.nomorTerkunci.pembatalan||seqBerikutnya('pembatalan'))+' (belum dikunci — klik Auto lalu Simpan)';
+  if(!d.nomor)d.nomor=nomorSurat(db.nomorTerkunci.pembatalan||seqBerikutnya('pembatalan'),'pembatalan')+' (belum dikunci — klik Auto lalu Simpan)';
   if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
   tampilPreviewPembatalan(d);
 };
@@ -2016,7 +2021,7 @@ function renderDashboard(){
       <span class="desa-mini-bar"><i style="width:${Math.max(5,Math.round(d.luasHa/Math.max(...DESA.map(x=>x.luasHa))*100))}%"></i></span>
     </button>`;}).join('')}
   </div>
-  <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Surat Pembatalan: <b>${db.suratPembatalan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.nomorTerkunci.penguasaan||db.counterSurat.penguasaan+1)}</b>${db.nomorTerkunci.penguasaan?' (terkunci, belum disimpan)':''}, pelepasan <b>${nomorSurat(db.nomorTerkunci.pelepasan||db.counterSurat.pelepasan+1)}</b>${db.nomorTerkunci.pelepasan?' (terkunci, belum disimpan)':''}, pembatalan <b>${nomorSurat(db.nomorTerkunci.pembatalan||db.counterSurat.pembatalan+1)}</b>${db.nomorTerkunci.pembatalan?' (terkunci, belum disimpan)':''}. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
+  <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Surat Pembatalan: <b>${db.suratPembatalan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.nomorTerkunci.penguasaan||db.counterSurat.penguasaan+1)}</b>${db.nomorTerkunci.penguasaan?' (terkunci, belum disimpan)':''}, pelepasan <b>${nomorSurat(db.nomorTerkunci.pelepasan||db.counterSurat.pelepasan+1)}</b>${db.nomorTerkunci.pelepasan?' (terkunci, belum disimpan)':''}, pembatalan <b>${nomorSurat(db.nomorTerkunci.pembatalan||db.counterSurat.pembatalan+1,'pembatalan')}</b>${db.nomorTerkunci.pembatalan?' (terkunci, belum disimpan)':''}. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
   <div class="charts">
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Distribusi Status Bidang</h3><span class="badge">2026</span></div>
       ${bidang.length?'<canvas id="chartStatus" height="200" style="width:100%"></canvas>':`<div class="empty-state"><img src="icons/bidang.svg" alt=""><h4>Belum ada data bidang</h4><p>Grafik status akan muncul otomatis setelah bidang tanah pertama ditambahkan atau diimpor dari KMZ.</p></div>`}</div>
