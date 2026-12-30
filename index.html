@@ -1417,11 +1417,11 @@ window.bukaViewerKmzModal=async id=>{
 };
 function tambahBasemap(mapInst,jenis){
   const satelit=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:22,maxNativeZoom:19});
+    {attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:22,maxNativeZoom:18});
   const label=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Esri',maxZoom:22,maxNativeZoom:19});
+    {attribution:'Esri',maxZoom:22,maxNativeZoom:17});
   const jalan=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Esri',maxZoom:22,maxNativeZoom:19});
+    {attribution:'Esri',maxZoom:22,maxNativeZoom:17});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     {attribution:'© OpenStreetMap contributors',maxZoom:22,maxNativeZoom:19});
   const dasar={'🛰️ Satelit (Esri)':satelit,'🗺️ Peta jalan (OSM)':osm};
@@ -1900,7 +1900,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230a').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230b').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
