@@ -247,7 +247,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #map.tanpa-label .kmz-pin b{display:none}
 .kmz-simpan-item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .modal-box{max-width:860px}
-/* Preview surat pembatalan (lembar A4) + rincian dinamis */
+/* Preview surat pembatalan: lembar F4 (8,5x14 inci) sama persis
+   file contoh resmi + rincian dinamis */
+.sk-page-wrap.f4{width:816px}
+.sk-page-wrap.f4 .surat-lembar{width:816px;min-height:1344px;padding:0}
+.surat-pembatalan-asli{position:relative;background:#fff;color:#000;font-family:Arial,'Arial MT',Helvetica,sans-serif;font-size:11pt;line-height:normal;text-align:left}
+.surat-pembatalan-asli p{margin:0}
+.surat-pembatalan-asli .rincian{font-family:'Courier New',Courier,monospace;border-collapse:collapse;table-layout:fixed}
+.surat-pembatalan-asli .rincian th,.surat-pembatalan-asli .rincian td{border:.5pt solid #000;padding:1px 2px;vertical-align:top;color:#000}
+.surat-lembar.surat-pembatalan-asli .rincian th{background:#bebebe;font-weight:400;text-align:center;text-transform:none;letter-spacing:normal;font-size:11pt;font-family:'Courier New',Courier,monospace}
+.surat-lembar.surat-pembatalan-asli .rincian td{font-family:'Courier New',Courier,monospace;text-transform:none;letter-spacing:normal}
 .surat-preview{background:#e8edf5;padding:14px;border-radius:14px;overflow:auto}
 .surat-lembar{background:#fff;color:#111;max-width:760px;margin:0 auto;padding:34px 38px;box-shadow:0 10px 34px rgba(15,23,42,.25);font-family:'Times New Roman',Times,serif;font-size:15px;line-height:1.65}
 .surat-lembar table{width:100%;border-collapse:collapse}
@@ -1929,7 +1938,7 @@ function renderPembatalan(){
     +'<datalist id="dl-nomor-pelepasan">'+db.suratPelepasan.map(x=>'<option value="'+esc(x.nomor)+'">'+esc(x.nama)+'</option>').join('')+'</datalist></div>'
     +'<div><label>Tanggal Surat yang Dibatalkan</label><input name="tanggalSuratDibatalkan" type="date"></div>'
     +'<div><label>Luas Total (m², otomatis dari rincian bila diisi)</label><input name="luas" inputmode="decimal" placeholder="mis. 1200"></div>'
-    +'<div style="grid-column:1/-1"><label>Alasan Pembatalan*</label><textarea name="alasanPembatalan" rows="3" required placeholder="mis. terdapat permasalahan administrasi yang tidak sesuai dengan syarat dan ketentuan yang berlaku"></textarea></div>'
+    +'<div style="grid-column:1/-1"><label>Alasan Pembatalan*</label><textarea name="alasanPembatalan" rows="3" required placeholder="kosongkan untuk redaksi asli: terdapat permasalahan mengenai permasalahan Administrasi yang tidak sesuai dengan syarat dan ketentuan yang berlaku"></textarea></div>'
     +'<div class="batas-wrap"><div class="batas-grid">'
     +[['Utara','batasUtara'],['Selatan','batasSelatan'],['Timur','batasTimur'],['Barat','batasBarat']].map(([sisi,nama])=>'<div><label>Batas '+sisi+'</label><input name="'+nama+'"></div><div class="batas-m2"><label>m²</label><input name="'+nama+'M2" inputmode="decimal" placeholder="m²"></div>').join('')
     +'</div></div>'
@@ -1937,8 +1946,7 @@ function renderPembatalan(){
     +'<div><label>Nama Camat (penandatangan)</label><input name="namaCamat" placeholder="Nama Camat Simpang Katis"></div>'
     +'<div><label>Pangkat/Golongan Camat</label><input name="pangkatCamat" placeholder="mis. Pembina, IV/a"></div>'
     +'<div><label>NIP Camat</label><input name="nipCamat" inputmode="numeric"></div>'
-    +'<div><label>Jabatan Penandatangan</label><input name="jabatanCamat" value="Camat Simpang Katis"></div>'
-    +'<div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" name="catatanBsre" value="1" style="width:auto"> Tampilkan catatan tanda tangan elektronik BSrE/BSSN di kaki surat (centang hanya bila surat memang ditandatangani elektronik)</label></div>'
+    +'<div><label>Jabatan Penandatangan</label><input name="jabatanCamat" value="Camat Simpangkatis"></div>'
     +'</div><div class="row" style="margin-top:10px"><button class="act" type="button" onclick="previewPembatalanForm()">👁 Preview</button><button class="act" type="submit">💾 Simpan</button>'
     +'<button class="act" type="button" onclick="batalFormSurat(\'pembatalan\')">✖ Batal</button></div></form></div>'}
   <div class="card"><h3>${label} (${list.length})</h3><div class="tbl"><table>
@@ -2019,44 +2027,67 @@ const kapitalAwal=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
 function luasTampilPembatalan(v){
   const n=Number(String(v??'').replace(/\./g,'').replace(',','.'));
   if(!v||!Number.isFinite(n)||n<=0)return esc(v||'-');
-  return '± '+n.toLocaleString('id-ID')+' m² ('+kapitalAwal(terbilang(n))+' Meter Persegi)';
+  const tb=terbilang(n).split(' ').map(kapitalAwal).join(' ');
+  return '<u>+</u> '+n.toLocaleString('id-ID')+' m<sup>2</sup> ( '+tb+' Meter Persegi )';
+}
+function luasDasarPembatalan(v){
+  const n=Number(String(v??'').replace(/\./g,'').replace(',','.'));
+  if(!v||!Number.isFinite(n)||n<=0)return esc(v||'-');
+  return '± '+n.toLocaleString('id-ID')+' M<sup>2</sup>';
 }
 /* Lembar surat mengikuti redaksi/format contoh resmi:
    kop kecamatan, judul, identitas Camat, dasar Surat Kepala Desa,
    tabel rincian, pernyataan pembatalan, Mengetahui Camat. */
+const LOGO_KABUPATEN_BANGKA_TENGAH='data:image/jpeg;base64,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';
 function htmlPembatalan(x){
-  const fmtTgl=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+  /* Sama persis file contoh resmi (docx): kertas F4 8,5x14 inci,
+     margin atas 0,15" kanan 0,5" bawah 0,57" kiri 1", kop Arial
+     + lambang kabupaten di kiri + garis kop, judul Arial 12pt
+     tebal tanpa garis bawah, identitas Camat tab titik dua,
+     paragraf 1,5 spasi menjorok 0,5", tabel Courier header abu
+     #BEBEBE lebar kolom 526/1736/3141/2103/2270 twips, redaksi
+     asli, tanda tangan Mengetahui tanpa tanggal/underline.
+     Data identitas pemohon & batas tidak ada di lembar asli,
+     jadi tidak ditampilkan di sini (tetap ada di arsip/rekap). */
   const rincian=rincianPembatalan(x);
-  const daftarLuas=rincian.map(r=>luasTampilPembatalan(r.luas)).join(', ');
-  const jabatan=x.jabatanCamat||'Camat Simpang Katis';
-  return `<div class="surat-lembar">
-  <div style="text-align:center">
-    <div style="font-size:16px;font-weight:bold;letter-spacing:.5px">PEMERINTAH KABUPATEN BANGKA TENGAH</div>
-    <div style="font-size:21px;font-weight:bold;letter-spacing:.5px">KECAMATAN SIMPANG KATIS</div>
-    <div style="font-size:12.5px">Alamat : Jalan Merdeka No. 2 Katis &nbsp; Kode Pos: 33674 &nbsp; Email : kec.spkatis2014@yahoo.com, kec.spkatis2014@gmail.com</div>
-  </div>
-  <hr style="border:none;border-top:3px double #111;margin:8px 0 16px">
-  <div style="text-align:center;font-weight:bold;text-decoration:underline">SURAT PERNYATAAN PEMBATALAN SURAT TANAH</div>
-  <div style="text-align:center;margin-bottom:14px">NOMOR : ${esc(x.nomor||'—')}</div>
-  <p style="margin:0 0 6px">Yang bertanda tangan dibawah ini :</p>
-  <table style="margin-bottom:12px">
-  <tr><td width="150">NAMA</td><td width="14">:</td><td>${esc((x.namaCamat||'………………………………').toUpperCase())}</td></tr>
-  <tr><td>PANGKAT/GOL.</td><td>:</td><td>${esc((x.pangkatCamat||'………………………………').toUpperCase())}</td></tr>
-  <tr><td>NIP</td><td>:</td><td>${esc(x.nipCamat||'………………………………')}</td></tr>
-  <tr><td>JABATAN</td><td>:</td><td>${esc(jabatan.toUpperCase())}</td></tr></table>
-  ${identitasTampil(x)?'<p style="margin:0 0 6px">Identitas pemohon (a.n. '+esc(x.nama||'…………')+') :</p><table style="margin-bottom:12px"><tr><td width="180">NIK</td><td>: '+esc(x.nik||'-')+'</td></tr>'+barisIdentitasSurat(x)+'<tr><td>Alamat</td><td>: '+esc(x.alamat||'-')+'</td></tr></table>':''}
-  <p style="text-align:justify">Berdasarkan Surat Kepala Desa ${esc(x.desa||'…………')} Nomor : ${esc(x.nomorSuratKepalaDesa||'………………………………')} Tentang Permohonan Pembatalan Surat Tanah dengan luas ${daftarLuas}, yang berlokasi di Desa ${esc(x.desa||'…………')} a.n ${esc(x.nama||'…………')} Desa ${esc(x.desa||'…………')} Kecamatan Simpang Katis dengan rincian sebagai berikut :</p>
-  <table class="rincian"><tr><th width="36">No</th><th>Nama</th><th>Luas</th><th>Nomor SPPFBT</th><th>Nomor SPPPFBT</th></tr>
-  ${rincian.map((r,i)=>`<tr><td style="text-align:center">${i+1}.</td><td>${esc(r.nama||x.nama||'-')}</td><td>${luasTampilPembatalan(r.luas)}</td><td>${esc(r.nomorPenguasaan||'-')}</td><td>${esc(r.nomorPelepasan||'-')}</td></tr>`).join('')}
+  const luasList=rincian.map(r=>luasDasarPembatalan(r.luas));
+  const daftarLuas=luasList.length>1
+    ?luasList.slice(0,-1).join(' , ')+' & '+luasList[luasList.length-1]+' ,'
+    :(luasList[0]||'-')+' ,';
+  const jabatan=String(x.jabatanCamat||'Camat Simpangkatis').replace(/Simpang Katis/g,'Simpangkatis');
+  const namaCamat=x.namaCamat||'………………………………';
+  const pangkatCamat=x.pangkatCamat||'………………………………';
+  const alasan=String(x.alasanPembatalan||'').trim()
+    ||'terdapat permasalahan mengenai permasalahan Administrasi yang tidak sesuai dengan syarat dan ketentuan yang berlaku';
+  const barisId=(label,nilai,atas)=>'<p style="margin:'+(atas||'1.85pt')+' 0 0 .16in"><span style="display:inline-block;width:1.86in">'+label+'</span>:&nbsp;&nbsp;'+esc(nilai)+'</p>';
+  return `<div class="surat-lembar surat-pembatalan-asli" style="width:8.5in;min-height:14in;box-sizing:border-box;padding:.15in .5in .57in 1in;font-family:Arial,'Arial MT',Helvetica,sans-serif;font-size:11pt;line-height:normal;color:#000;background:#fff">
+  <img src="${LOGO_KABUPATEN_BANGKA_TENGAH}" alt="" style="position:absolute;left:1.41in;top:.2in;width:.74in;height:.88in">
+  <p style="margin:3.2pt .24in 0 1in;text-align:center;font-size:14pt;font-weight:bold">PEMERINTAH KABUPATEN BANGKA TENGAH</p>
+  <p style="margin:1.25pt .24in 0 1in;text-align:center;font-size:18pt;font-weight:bold">KECAMATAN SIMPANGKATIS</p>
+  <p style="margin:1.65pt .88in 0 1.69in;text-indent:.3in;font-size:10pt;font-weight:bold;font-style:italic;line-height:1.08">Alamat : Jalan Merdeka No. 2 Katis Telp- Kode Pos:33674 Email : <span style="color:#0462c0;text-decoration:underline">kec.spkatis2014@yahoo.com</span>, <span style="color:#0462c0;text-decoration:underline">kec.spkatis2014@gmail.com</span></p>
+  <div style="margin:.35in 0 0 .08in;width:6.6in;border-top:1.5pt solid #000"></div>
+  <p style="margin:8pt .24in 0 0;text-align:center;font-size:12pt;font-weight:bold">SURAT PERNYATAAN PEMBATALAN SURAT TANAH</p>
+  <p style="margin:10pt .23in 0 0;text-align:center;font-weight:bold">NOMOR : ${esc(x.nomor||'—')}</p>
+  <p style="margin:9.85pt 0 0 .08in">Yang bertanda tangan dibawah ini :</p>
+  ${barisId('NAMA',namaCamat.toUpperCase(),'9.85pt')}
+  ${barisId('PANGKAT/GOL.',pangkatCamat.toUpperCase())}
+  ${barisId('NIP',x.nipCamat||'………………………………')}
+  ${barisId('JABATAN',jabatan.toUpperCase())}
+  <p style="margin:14pt .32in 0 .08in;text-indent:.5in;text-align:justify;line-height:1.5">Berdasarkan Surat Kepala Desa ${esc(x.desa||'…………')} Nomor : ${esc(x.nomorSuratKepalaDesa||'………………………………')} Tentang Permohonan Pembatalan Surat Tanah dengan luas ${daftarLuas} yang berlokasi di Desa ${esc(x.desa||'…………')} a.n <b>${esc((x.nama||'…………').toUpperCase())}</b> Desa ${esc(x.desa||'…………')} Kecamatan Simpangkatis dengan rincian sebagai berikut :</p>
+  <table class="rincian" style="margin:8pt 0 0 .09in;width:6.79in">
+  <colgroup><col style="width:.37in"><col style="width:1.21in"><col style="width:2.18in"><col style="width:1.46in"><col style="width:1.58in"></colgroup>
+  <tr style="height:.26in"><th>No</th><th>Nama</th><th>Luas</th><th>Nomor SPPFBT</th><th>Nomor SPPPFBT</th></tr>
+  ${rincian.map((r,i)=>`<tr><td style="text-align:center">${i+1}.</td><td style="text-align:center">${esc(r.nama||x.nama||'-')}</td><td style="font-size:10pt">${luasTampilPembatalan(r.luas)}</td><td style="font-size:10pt;word-break:break-all">${esc(r.nomorPenguasaan||'-')}</td><td style="font-size:10pt;word-break:break-all">${esc(r.nomorPelepasan||'-')}</td></tr>`).join('')}
   </table>
-  ${adaBatas(x)?`<p style="text-align:justify">Bidang tanah tersebut berbatasan sebelah utara ${esc(batasTampil(x.batasUtara,x.batasUtaraM2))}, sebelah selatan ${esc(batasTampil(x.batasSelatan,x.batasSelatanM2))}, sebelah timur ${esc(batasTampil(x.batasTimur,x.batasTimurM2))}, dan sebelah barat ${esc(batasTampil(x.batasBarat,x.batasBaratM2))}.</p>`:''}
-  <p style="text-align:justify">Bahwa menyatakan untuk melakukan <b>PEMBATALAN</b> atas pembelian sebidang tanah yang disebutkan diatas dikarenakan ${esc(x.alasanPembatalan||'terdapat permasalahan administrasi yang tidak sesuai dengan syarat dan ketentuan yang berlaku')}.</p>
-  <p style="text-align:justify">Demikian surat pernyataan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
-  <div style="display:flex;justify-content:flex-end;margin-top:22px"><div style="width:46%">
-    Simpang Katis, ${fmtTgl(x.tanggal)}<br>Mengetahui<br>${esc(jabatan)},<br><br><br><br>
-    <b><u>${esc(x.namaCamat||'………………………………')}</u></b>${x.pangkatCamat?'<br>'+esc(x.pangkatCamat):''}${x.nipCamat?'<br>NIP '+esc(x.nipCamat):''}
-  </div></div>
-  ${x.catatanBsre?'<p style="font-size:11px;font-style:italic;margin-top:26px">Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).</p>':''}
+  <p style="margin:16pt .32in 0 .08in;text-indent:.5in;text-align:justify;line-height:1.5">Bahwa menyatakan untuk melakukan PEMBATALAN atas pembelian Sebidang tanah yang disebutkan diatas dikarenakan ${esc(alasan.replace(/\.$/,''))}.</p>
+  <p style="margin:8pt 0 0 .58in;text-align:justify">Demikian surat pernayataan ini dibuat untuk dipergunakan sebagaimana mestinya</p>
+  <div style="margin:18pt 0 0 3.75in">
+    <p style="margin:0">Mengetahui</p>
+    <p style="margin:9.85pt 0 0">${esc(jabatan)},</p>
+    <div style="height:1.06in"></div>
+    <p style="margin:0">${esc(namaCamat)}${x.pangkatCamat?' '+esc(x.pangkatCamat):''}</p>
+    <p style="margin:0">NIP ${esc(x.nipCamat||'………………………………')}</p>
+  </div>
   </div>`;
 }
 /* ---------- Preview surat gaya SRIKANDI ----------
@@ -2087,7 +2118,7 @@ function tampilViewerSurat(cfg){
           <button title="Cetak / PDF" onclick="cetakPreviewSurat()">🖨</button>
           <button title="Layar penuh" onclick="fullscreenPreviewSurat()">⛶</button></div>
       </div>
-      <div class="sk-stage" id="sk-stage"><div class="sk-page-wrap" id="sk-page-wrap">${cfg.html}</div></div>
+      <div class="sk-stage" id="sk-stage"><div class="sk-page-wrap ${cfg.kertas==='F4'?'f4':''}" id="sk-page-wrap">${cfg.html}</div></div>
     </div>
     <div class="sk-lampiran">${cfg.lampiran||0} Lampiran <span>${cfg.lampiran?'ADA':'TIDAK ADA'}</span></div>
   </div>
@@ -2112,7 +2143,8 @@ function terapkanZoomPreviewSurat(){
 window.zoomPreviewSurat=d=>{skZoom+=d;terapkanZoomPreviewSurat();};
 window.zoomPasPreviewSurat=()=>{
   const stage=document.getElementById('sk-stage');if(!stage)return;
-  skZoom=Math.min(1,Math.max(0.3,(stage.clientWidth-36)/794));
+  const lebar=(previewSuratTerakhir&&previewSuratTerakhir.kertas==='F4')?816:794;
+  skZoom=Math.min(1,Math.max(0.3,(stage.clientWidth-36)/lebar));
   terapkanZoomPreviewSurat();
 };
 window.fullscreenPreviewSurat=()=>{
@@ -2125,6 +2157,7 @@ function tampilPreviewPembatalan(x){
   previewPembatalanTerakhir=x;
   tampilViewerSurat({
     judul:'Preview Surat Pernyataan Pembatalan Surat Tanah',
+    kertas:'F4',
     html:htmlPembatalan(x),
     namaFile:'Surat-Pembatalan-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,''),
     detail:[['Jenis Surat','Surat Pernyataan Pembatalan Surat Tanah'],['Nomor',x.nomor],
@@ -2150,12 +2183,16 @@ window.cetakPreviewSurat=()=>{
   if(!previewSuratTerakhir)return;
   const cfg=previewSuratTerakhir;
   const w=window.open('','_blank');
+  const f4=cfg.kertas==='F4';
   w.document.write('<title>'+esc(cfg.judul)+'</title>'
-    +'<style>@page{size:A4;margin:18mm}@media print{body{margin:0}.surat-lembar{box-shadow:none;max-width:none;padding:0}}'
+    +'<style>@page{size:'+(f4?'8.5in 14in':'A4')+';margin:'+(f4?'0':'18mm')+'}@media print{body{margin:0}.surat-lembar{box-shadow:none;max-width:none;'+(f4?'':'padding:0')+'}}'
     +'.surat-lembar{background:#fff;color:#111;max-width:760px;margin:24px auto;padding:34px 38px;font-family:\'Times New Roman\',Times,serif;font-size:15px;line-height:1.65}'
     +'.surat-lembar table{width:100%;border-collapse:collapse}'
     +'.surat-lembar .rincian th,.surat-lembar .rincian td{border:1px solid #111;padding:5px 7px;vertical-align:top;text-align:left}'
-    +'.surat-lembar .rincian th{text-align:center}</style>'
+    +'.surat-lembar .rincian th{text-align:center}'
+    +'.surat-pembatalan-asli{font-family:Arial,sans-serif;font-size:11pt;line-height:normal}'
+    +'.surat-pembatalan-asli .rincian{font-family:\'Courier New\',monospace;table-layout:fixed}'
+    +'.surat-pembatalan-asli .rincian th{background:#bebebe;font-weight:400}</style>'
     +cfg.html);
   w.document.close();w.focus();w.print();
 };
@@ -2167,8 +2204,12 @@ window.eksporPreviewSurat=()=>{
     +'<title>'+esc(cfg.judul)+'</title><style>'
     +'.surat-lembar{font-family:\'Times New Roman\',Times,serif;font-size:12pt;line-height:1.5;color:#000}'
     +'.surat-lembar table{width:100%;border-collapse:collapse}'
-    +'.surat-lembar .rincian th,.surat-lembar .rincian td{border:1px solid #000;padding:4px 6px;vertical-align:top}'
-    +'</style></head><body>'+cfg.html+'</body></html>';
+    +'.surat-lembar .rincian th,.surat-lembar .rincian td{border:.5pt solid #000;padding:1px 2px;vertical-align:top}'
+    +(cfg.kertas==='F4'?'@page{size:8.5in 14in;margin:.15in .5in .57in 1in}div.Section1{page:Section1}'
+      +'.surat-pembatalan-asli{font-family:Arial,sans-serif;font-size:11pt;line-height:normal;width:auto!important;min-height:auto!important;padding:0!important}'
+      +'.surat-pembatalan-asli .rincian{font-family:\'Courier New\',monospace;table-layout:fixed}'
+      +'.surat-pembatalan-asli .rincian th{background:#bebebe;font-weight:400}':'')
+    +'</style></head><body>'+(cfg.kertas==='F4'?'<div class="Section1">':'')+cfg.html+(cfg.kertas==='F4'?'</div>':'')+'</body></html>';
   const nama=(cfg.namaFile||'Surat')+'.doc';
   unduh(new Blob(['\ufeff'+html],{type:'application/msword;charset=utf-8'}),nama);
   audit('surat','ekspor',nama);simpan();
@@ -2176,7 +2217,7 @@ window.eksporPreviewSurat=()=>{
 window.eksporPembatalan=()=>eksporPreviewSurat();
 window.cetakPembatalan=id=>{const x=db.suratPembatalan.find(y=>y.id===id);if(!x)return;
   previewPembatalanTerakhir=x;
-  previewSuratTerakhir={judul:'Surat Pernyataan Pembatalan Surat Tanah '+x.nomor,html:htmlPembatalan(x),
+  previewSuratTerakhir={judul:'Surat Pernyataan Pembatalan Surat Tanah '+x.nomor,kertas:'F4',html:htmlPembatalan(x),
     namaFile:'Surat-Pembatalan-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-')};
   cetakPreviewSurat();};
 
