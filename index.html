@@ -606,6 +606,16 @@ nav button .nav-label{width:auto!important;height:auto!important;min-width:0;fle
 .profil-dropdown .profil-nama{padding:8px 10px;font-weight:800;border-bottom:1px solid #e2e8f0;margin-bottom:6px}
 .profil-dropdown button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:9px;cursor:pointer;font-size:14px}
 .profil-dropdown button:hover{background:#eff6ff}
+
+.desa-inisial{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;box-shadow:0 6px 14px rgba(15,42,92,.25)}
+.desa-mini-count{display:flex;gap:7px;margin-top:7px}
+.desa-mini-count span{flex:1;text-align:center;padding:6px 4px;border-radius:99px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700}
+.dot-profil{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
+.dot-profil.on{background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.9)}
+.dot-profil.off{background:#fbbf24}
+.profil-status{padding:8px 10px;font-size:12.5px;color:#475569;border-top:1px solid #e2e8f0;margin-top:6px;line-height:1.6}
+.profil-status .dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#94a3b8}
+.profil-status .dot.on{background:#10b981}.profil-status .dot.off{background:#f59e0b}
 </style>
 </head>
 <body>
@@ -630,8 +640,6 @@ nav button .nav-label{width:auto!important;height:auto!important;min-width:0;fle
     <div id="hasil-cari-global" class="search-results hide" role="listbox" aria-label="Hasil pencarian global"></div>
   </div>
   <div id="status-jaringan" aria-live="polite"><span class="chip chip-tgl">📅 <span id="tgl-hari-ini"></span><span class="chip-jam" id="jam-sekarang" title="Jam sekarang (WIB perangkat)">--:--:--</span></span>
-    <span class="chip chip-net"><span id="dot-jaringan" class="dot"></span> <b id="teks-jaringan">Memeriksa…</b></span>
-    <span id="teks-sinkron" class="chip chip-sinkron"></span>
     <button id="btn-install" class="hide" type="button">⬇ Install App</button>
     <select id="mode-mobile" style="width:auto;padding:7px 10px" aria-label="Mode akses"><option value="pengelola">Pengelola</option><option value="publik">Publik</option></select>
     <div id="auth-aksi" class="profil-menu"></div>
@@ -778,7 +786,8 @@ function catatOutbox(entitas,aksi,detail){
 function perbaruiStatus(){
   const online=navigator.onLine;
   const menunggu=db.outbox.filter(o=>o.status==='menunggu').length;
-  const dot=$('#dot-jaringan'),teks=$('#teks-jaringan'),sinkron=$('#teks-sinkron');
+  const dot=$('#dot-jaringan'),teks=$('#teks-jaringan'),sinkron=$('#teks-sinkron'),dotProfil=$('#dot-profil');
+  if(dotProfil)dotProfil.className='dot-profil '+(navigator.onLine?'on':'off');
   if(!dot||!teks||!sinkron)return;
   dot.className='dot '+(online?'on':'off');
   teks.textContent=online?'Online':'Offline';
@@ -1718,11 +1727,16 @@ function renderDashboard(){
   </div>
   <div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa, ${fmtID(LUAS_KECAMATAN_HA)} ha (${fmtID(LUAS_KECAMATAN_HA/100)} km²)</h3>
   <div class="desa-mini-grid" aria-label="Ringkasan 10 desa">
-    ${DESA.map(d=>`<button type="button" class="desa-mini" onclick="bukaTab('desa')" title="Buka rincian Desa ${esc(d.nama)}">
-      <span class="desa-mini-top"><img src="icons/desa.svg" alt="" loading="lazy"><b>${esc(d.nama)}</b></span>
+    ${DESA.map((d,i)=>{const warna=['#2563eb','#0891b2','#059669','#d97706','#dc2626','#7c3aed','#db2777','#0d9488','#ea580c','#4f46e5'][i%10];
+      const inisial=d.nama.split(' ').map(k=>k[0]).join('').slice(0,2).toUpperCase();
+      const jmlBidang=bidang.filter(b=>b.desa===d.nama).length;
+      const jmlSurat=db.suratPenguasaan.filter(x=>x.desa===d.nama).length+db.suratPelepasan.filter(x=>x.desa===d.nama).length;
+      return `<button type="button" class="desa-mini" onclick="bukaTab('desa')" title="Buka rincian Desa ${esc(d.nama)}">
+      <span class="desa-mini-top"><span class="desa-inisial" style="background:${warna}">${inisial}</span><b>${esc(d.nama)}</b></span>
       <span class="desa-mini-meta"><span>Luas<strong>${fmtID(d.luasHa)} ha</strong></span><span>Penduduk<strong>${fmtID(d.penduduk)} jiwa</strong></span></span>
+      <span class="desa-mini-count"><span>${jmlBidang} Bidang</span><span>${jmlSurat} Surat</span></span>
       <span class="desa-mini-bar"><i style="width:${Math.max(5,Math.round(d.luasHa/Math.max(...DESA.map(x=>x.luasHa))*100))}%"></i></span>
-    </button>`).join('')}
+    </button>`;}).join('')}
   </div>
   <p class="mut">Surat Penguasaan Fisik: <b>${db.suratPenguasaan.length}</b> · Surat Pelepasan Fisik: <b>${db.suratPelepasan.length}</b> · Nomor berikutnya penguasaan <b>${nomorSurat(db.nomorTerkunci.penguasaan||db.counterSurat.penguasaan+1)}</b>${db.nomorTerkunci.penguasaan?' (terkunci, belum disimpan)':''}, pelepasan <b>${nomorSurat(db.nomorTerkunci.pelepasan||db.counterSurat.pelepasan+1)}</b>${db.nomorTerkunci.pelepasan?' (terkunci, belum disimpan)':''}. Rincian luas, penduduk, kepadatan, dan titik kantor desa di menu Desa &amp; Luas Wilayah.</p></div>
   <div class="charts">
@@ -1900,13 +1914,15 @@ window.gantiPassword=()=>{
 function renderAuth(){
   const el=$('#auth-aksi');if(!el)return;
   el.innerHTML=sudahLogin()
-    ?`<button type="button" class="profil-btn" onclick="toggleProfilMenu(event)" aria-haspopup="menu">👤 ${esc(ambilAuth()?.username||'Pengelola')} ▾</button>
+    ?`<button type="button" class="profil-btn" onclick="toggleProfilMenu(event)" aria-haspopup="menu"><span id="dot-profil" class="dot-profil" title="Status jaringan"></span>👤 ${esc(ambilAuth()?.username||'Pengelola')} ▾</button>
       <div class="profil-dropdown hide" id="profil-dropdown" role="menu">
         <div class="profil-nama">👤 ${esc(ambilAuth()?.username||'Pengelola')}<br><small style="font-weight:600;color:#64748b">Pengelola SI PERETAS</small></div>
         <button type="button" onclick="tutupProfilMenu();gantiPassword()">🔑 Ganti password</button>
         <button type="button" onclick="tutupProfilMenu();logout()">🚪 Keluar</button>
+        <div class="profil-status"><span id="dot-jaringan" class="dot"></span> <b id="teks-jaringan">Memeriksa…</b><br><span id="teks-sinkron"></span></div>
       </div>`
     :`<button type="button" class="profil-btn" onclick="tampilLogin()">🔐 Login Pengelola</button>`;
+  if(typeof perbaruiStatus==='function')perbaruiStatus();
 }
 window.toggleProfilMenu=e=>{e.stopPropagation();const d=$('#profil-dropdown');if(d)d.classList.toggle('hide');};
 window.tutupProfilMenu=()=>{const d=$('#profil-dropdown');if(d)d.classList.add('hide');};
@@ -1922,7 +1938,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230d').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230e').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
