@@ -824,9 +824,9 @@ $('#mode-mobile').onchange=e=>mintaMode(e.target.value);
 
 /* ---------- Peta ---------- */
 let map=null,layer=null;
-if(window.L){map=L.map('map',{zoomControl:false}).setView([-2.27,106.08],12);L.control.zoom({position:'bottomright'}).addTo(map);
+if(window.L){map=L.map('map',{zoomControl:false,maxZoom:22,minZoom:3,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,zoomAnimation:true}).setView([-2.27,106.08],12);L.control.zoom({position:'bottomright'}).addTo(map);
 tambahBasemap(map,'satelit-label');
-L.control.scale({imperial:false}).addTo(map);
+L.control.scale({imperial:false,maxWidth:140}).addTo(map);
 layer=L.layerGroup().addTo(map);}
 else{$('#map').innerHTML='<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#64748b">🗺️ Peta butuh internet sekali untuk memuat Leaflet.<br>Data bidang tetap bisa diinput &amp; diimpor offline.</div>';}
 function gambarPeta(){
@@ -1284,7 +1284,7 @@ function renderDaftarFitur(el,fitur,render,mapInst,grupInduk){
   });
   el.querySelectorAll('[data-zoom]').forEach(btn=>btn.onclick=()=>{
     const f=fitur.find(x=>x.id===btn.dataset.zoom),l=render.perFitur.get(btn.dataset.zoom);
-    if(f.geomType==='Point')mapInst.setView(f.coords,Math.max(mapInst.getZoom(),17));
+    if(f.geomType==='Point')mapInst.setView(f.coords,Math.max(mapInst.getZoom(),19));
     else mapInst.fitBounds(f.coords,{padding:[30,30]});
     if(l&&l.openPopup)setTimeout(()=>l.openPopup(),250);
   });
@@ -1320,6 +1320,7 @@ async function muatDaftarKmz(bukaTerbaru){
     +'<div><b>'+esc(r.name)+'</b><br><span class="mut">'+(r.stats?r.stats.total+' fitur · ':'')
     +esc(r.source||'')+' · '+new Date(r.addedAt).toLocaleString('id-ID')+'</span></div>'
     +'<div class="row"><button class="act" onclick="bukaKmzTersimpan(\''+r.id+'\')">Buka</button>'
+    +'<button class="act" onclick="editNamaKmzTersimpan(\''+r.id+'\')">✏️ Edit Nama</button>'
     +'<button class="act" onclick="eksporKmzTersimpan(\''+r.id+'\',\'kmz\')">KMZ</button>'
     +'<button class="act" onclick="eksporKmzTersimpan(\''+r.id+'\',\'kml\')">KML</button>'
     +'<button class="act" onclick="hapusKmzTersimpan(\''+r.id+'\')">🗑</button></div></div>').join('')
@@ -1340,12 +1341,44 @@ window.hapusKmzTersimpan=async id=>{
     kmzAktif=null;kmzRender=null;$('#kmz-daftar').innerHTML='';$('#kmz-aktif').textContent='';}
   muatDaftarKmz(false);
 };
+function namaDokumenKml(kmlText,namaBaru){
+  // Samakan <Document><name> di dalam KML dengan nama file hasil edit.
+  const aman=esc(namaBaru);
+  if(/<Document(\s[^>]*)?>[\s\S]*?<name>[\s\S]*?<\/name>/i.test(kmlText))
+    return kmlText.replace(/(<Document(?:\s[^>]*)?>[\s\S]*?<name>)[\s\S]*?(<\/name>)/i,'$1'+aman+'$2');
+  return kmlText.replace(/<Document(\s[^>]*)?>/i,'<Document$1><name>'+aman+'</name>');
+}
+window.editNamaKmzTersimpan=async id=>{
+  const r=await idbKmz('get',id);if(!r)return alert('File tidak ditemukan di penyimpanan.');
+  const ext=(r.name.match(/\.(kmz|kml|geojson|json)$/i)||['','.kmz'])[1].toLowerCase();
+  const dasarLama=r.name.replace(/\.(kmz|kml|geojson|json)$/i,'');
+  const masukan=prompt('Nama baru untuk KMZ tersimpan ini:',dasarLama);
+  if(masukan===null)return;
+  let dasar=masukan.trim().replace(/\.(kmz|kml|geojson|json)$/i,'').replace(/[\\/:*?"<>|]/g,'-').trim();
+  if(!dasar)return alert('Nama tidak boleh kosong.');
+  r.name=dasar+'.'+ext;
+  r.kmlText=namaDokumenKml(r.kmlText,dasar);
+  r.renamedAt=new Date().toISOString();
+  await idbKmz('put',r);
+  if(kmzAktif&&kmzAktif.record.id===id){
+    kmzAktif.record.name=r.name;
+    const st=kmzAktif.record.stats||statistikFitur(kmzAktif.fitur);
+    $('#kmz-aktif').innerHTML='🗺️ <b>'+esc(r.name)+'</b> — '+st.total+' fitur: '
+      +st.titik+' titik, '+st.garis+' garis, '+st.poligon+' poligon, '+st.folder+' folder/layer. '
+      +'Tersimpan otomatis di perangkat (IndexedDB).';
+  }
+  await muatDaftarKmz(false);
+  alert('✅ Nama diganti jadi "'+r.name+'" dan tersimpan di perangkat. Ekspor KMZ/KML akan memakai nama ini.');
+};
 window.eksporKmzTersimpan=async(id,fmt)=>{
   const r=await idbKmz('get',id);if(!r)return;
   const namaDasar=r.name.replace(/\.(kmz|kml|geojson|json)$/i,'');
-  if(fmt==='kml')return unduh(new Blob([r.kmlText],{type:'application/vnd.google-earth.kml+xml'}),namaDasar+'.kml');
-  if(r.blob&&r.name.toLowerCase().endsWith('.kmz'))return unduh(r.blob,r.name);
-  unduh(buatKmzBlob(r.kmlText),namaDasar+'.kmz');
+  const kml=namaDokumenKml(r.kmlText,namaDasar);
+  if(fmt==='kml')return unduh(new Blob([kml],{type:'application/vnd.google-earth.kml+xml'}),namaDasar+'.kml');
+  // File asli hanya dipakai ulang bila belum pernah diedit namanya,
+  // supaya nama dokumen di dalam KMZ hasil ekspor ikut nama baru.
+  if(!r.renamedAt&&r.blob&&r.name.toLowerCase().endsWith('.kmz'))return unduh(r.blob,r.name);
+  unduh(buatKmzBlob(kml),namaDasar+'.kmz');
 };
 window.imporPoligonKmzKeBidang=()=>{
   if(!kmzAktif)return alert('Buka/upload KMZ dulu.');
@@ -1359,7 +1392,7 @@ window.imporPoligonKmzKeBidang=()=>{
 window.cekLabelKmz=cb=>{const m=$('#map');if(m)m.classList.toggle('tanpa-label',!cb.checked);};
 window.bukaGoogleSatelit=()=>{
   const c=map?map.getCenter():{lat:-2.27,lng:106.08};
-  const z=map?map.getZoom():12;
+  const z=map?Math.min(21,Math.round(map.getZoom())):12;
   window.open('https://www.google.com/maps/@'+c.lat+','+c.lng+','+z+'z/data=!3m1!1e3','_blank','noopener');
 };
 /* --- Preview KMZ surat SPPFBT/SPPPFBT (viewer yang sama) --- */
@@ -1384,13 +1417,13 @@ window.bukaViewerKmzModal=async id=>{
 };
 function tambahBasemap(mapInst,jenis){
   const satelit=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:19});
+    {attribution:'Esri, Maxar, Earthstar Geographics',maxZoom:22,maxNativeZoom:19});
   const label=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Esri',maxZoom:19});
+    {attribution:'Esri',maxZoom:22,maxNativeZoom:19});
   const jalan=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
-    {attribution:'Esri',maxZoom:19});
+    {attribution:'Esri',maxZoom:22,maxNativeZoom:19});
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    {attribution:'© OpenStreetMap contributors',maxZoom:19});
+    {attribution:'© OpenStreetMap contributors',maxZoom:22,maxNativeZoom:19});
   const dasar={'🛰️ Satelit (Esri)':satelit,'🗺️ Peta jalan (OSM)':osm};
   const overlay={'🏷️ Label tempat':label,'🛣️ Label jalan':jalan};
   (jenis==='osm'?osm:satelit).addTo(mapInst);
@@ -1867,7 +1900,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261227j').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230a').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
