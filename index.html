@@ -249,6 +249,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .surat-lembar .rincian th{text-align:center;background:#fff;color:#111}
 .surat-lembar td{border:none;background:#fff;color:#111}
 @media(max-width:560px){.surat-lembar{padding:20px 16px;font-size:13.5px}}
+.modal-box:has(.srikandi){max-width:1120px}
+/* Preview surat gaya SRIKANDI: Detail + Tujuan, toolbar PDF, A4 di latar abu */
+.srikandi{background:#f4f6f9;border:1px solid #dbe2ec;border-radius:12px;padding:12px}
+.sk-panel{background:#fff;border:1px solid #dbe2ec;border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.sk-detail{color:#1d4ed8;font-weight:700}
+.sk-tujuan{color:#dc2626;font-weight:700}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 18px;margin-top:8px;font-size:13px;color:#334155}
+.sk-grid b{color:#0f172a}
+.sk-viewer{border-radius:8px;overflow:hidden;border:1px solid #cbd5e1;background:#e5e7eb}
+.sk-toolbar{background:#2b2f36;color:#f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;font-size:13px;flex-wrap:wrap}
+.sk-toolbar .sk-group{display:flex;align-items:center;gap:4px}
+.sk-toolbar button{background:transparent;border:none;color:#f1f5f9;cursor:pointer;font-size:15px;padding:4px 7px;border-radius:6px;font-family:inherit}
+.sk-toolbar button:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.sk-toolbar button:disabled{opacity:.35;cursor:default}
+.sk-page-input{width:34px;text-align:center;background:#3a3f47;color:#fff;border:1px solid #555c66;border-radius:4px;padding:2px}
+.sk-stage{background:#d9dde3;overflow:auto;max-height:68vh;padding:22px 10px}
+.sk-viewer:fullscreen .sk-stage{max-height:calc(100vh - 44px)}
+.sk-page-wrap{width:794px;margin:0 auto;transform-origin:top center}
+.sk-page-wrap .surat-lembar{width:794px;max-width:none;min-height:1123px;box-sizing:border-box;padding:64px 72px;box-shadow:0 4px 18px rgba(15,23,42,.35)}
+.sk-lampiran{margin-top:10px;font-size:13px;color:#334155}
+.sk-lampiran span{background:#e2e8f0;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;color:#475569;margin-left:6px}
 .rincian-row{display:grid;grid-template-columns:1.2fr .8fr 1.3fr 1.3fr auto;gap:8px;align-items:end;margin-top:8px}
 @media(max-width:760px){.rincian-row{grid-template-columns:1fr 1fr}}
 
@@ -1633,7 +1654,7 @@ function renderSurat(jenis){
     <td>${x.lat&&x.lng?`<a target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Google Maps</a><br><span class="mut">${esc(x.lat)}, ${esc(x.lng)}</span>`:'-'}
     ${x.kmzNama?`<br><span class="badge">📍 ${esc(x.kmzNama)}</span><br><span class="mut">${(x.kmzTitik||[]).length} titik${(x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':''}</span>`:''}
     ${(x.lat&&x.lng)||x.kmzId?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
-    <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="'+(10+(publik()?0:1)+(jenis==='pelepasan'&&!publik()?1:0))+'" class="mut">Belum ada surat tercatat.</td></tr>'}
+    <td class="row">${publik()?'':`<button class="act" onclick="previewSurat('${jenis}','${x.id}')">👁 Preview</button><button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="'+(10+(publik()?0:1)+(jenis==='pelepasan'&&!publik()?1:0))+'" class="mut">Belum ada surat tercatat.</td></tr>'}
   </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap'+(jenis==='pelepasan'?' dan nilai ganti rugi pelepasan':'')+' tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
@@ -1688,29 +1709,54 @@ window.lihatPetaSurat=async(jenis,id)=>{
   if(!fitur.length&&x.lat&&x.lng)fitur.push({id:'f0',name:x.nama,desc:x.nomor,folder:'Surat',geomType:'Point',coords:[Number(x.lat),Number(x.lng)],style:{},ext:{}});
   bukaViewerFiturModal({name:x.kmzNama||x.nomor,stats:statistikFitur(fitur)},fitur);
 };
-window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);
+function htmlSuratUmum(jenis,x){
+  const {label}=JENIS_SURAT[jenis];
   const tgl=x.tanggal?new Date(x.tanggal+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
-  const w=window.open('','_blank');w.document.write(`<title>${esc(label)} ${esc(x.nomor)}</title>
-  <div style="font-family:serif;max-width:700px;margin:40px auto;line-height:1.7">
-  <h3 style="text-align:center;text-transform:uppercase">${esc(label)}</h3>
-  <p style="text-align:center">Nomor: ${esc(x.nomor)}</p>
+  return `<div class="surat-lembar">
+  <div style="text-align:center">
+    <div style="font-size:16px;font-weight:bold;letter-spacing:.5px">PEMERINTAH KABUPATEN BANGKA TENGAH</div>
+    <div style="font-size:21px;font-weight:bold;letter-spacing:.5px">KECAMATAN SIMPANG KATIS</div>
+    <div style="font-size:12.5px">Alamat : Jalan Merdeka No. 2 Katis &nbsp; Kode Pos: 33674 &nbsp; Email : kec.spkatis2014@yahoo.com, kec.spkatis2014@gmail.com</div>
+  </div>
+  <hr style="border:none;border-top:3px double #111;margin:8px 0 16px">
+  <div style="text-align:center;font-weight:bold;text-decoration:underline;text-transform:uppercase">${esc(label)}</div>
+  <div style="text-align:center;margin-bottom:14px">NOMOR : ${esc(x.nomor||'—')}</div>
   <p>Yang bertanda tangan di bawah ini:</p>
-  <table><tr><td width="160">Nama</td><td>: ${esc(x.nama)}</td></tr>
-  <tr><td>NIK</td><td>: ${esc(x.nik)}</td></tr>
-  <tr><td>Alamat</td><td>: ${esc(x.alamat)}</td></tr></table>
-  <p>Dengan ini menyatakan ${jenis==='penguasaan'?'menguasai secara fisik':'melepaskan penguasaan fisik atas'} bidang tanah
-  di Desa ${esc(x.desa)}, Kecamatan Simpang Katis, Kabupaten Bangka Tengah${x.luas?', seluas ± '+esc(x.luas)+' m²':''},
-  yang berasal dari: ${esc(x.asalTanah)}.
-  ${adaBatas(x)?`</p><p>Bidang tanah tersebut berbatasan dengan:</p>
+  <table><tr><td width="160">Nama</td><td>: ${esc(x.nama||'-')}</td></tr>
+  <tr><td>NIK</td><td>: ${esc(x.nik||'-')}</td></tr>
+  <tr><td>Alamat</td><td>: ${esc(x.alamat||'-')}</td></tr></table>
+  <p style="text-align:justify">Dengan ini menyatakan ${jenis==='penguasaan'?'menguasai secara fisik':'melepaskan penguasaan fisik atas'} bidang tanah
+  di Desa ${esc(x.desa||'-')}, Kecamatan Simpang Katis, Kabupaten Bangka Tengah${x.luas?', seluas ± '+esc(x.luas)+' m²':''},
+  yang berasal dari: ${esc(x.asalTanah||'-')}.</p>
+  ${adaBatas(x)?`<p>Bidang tanah tersebut berbatasan dengan:</p>
   <table><tr><td width="160">Sebelah utara</td><td>: ${esc(batasTampil(x.batasUtara,x.batasUtaraM2))}</td></tr>
   <tr><td>Sebelah selatan</td><td>: ${esc(batasTampil(x.batasSelatan,x.batasSelatanM2))}</td></tr>
   <tr><td>Sebelah timur</td><td>: ${esc(batasTampil(x.batasTimur,x.batasTimurM2))}</td></tr>
-  <tr><td>Sebelah barat</td><td>: ${esc(batasTampil(x.batasBarat,x.batasBaratM2))}</td></tr></table><p>`:''}${x.lat&&x.lng?' Titik koordinat: '+esc(x.lat)+', '+esc(x.lng)+'.':''}${x.kmzNama?' File titik koordinat terlampir: '+esc(x.kmzNama)+' ('+(x.kmzTitik||[]).length+' titik).':''}</p>
-  ${jenis==='pelepasan'&&parseRupiah(x.nilaiPelepasan)?'<p>Pelepasan penguasaan fisik bidang tanah tersebut dilakukan dengan nilai ganti rugi pelepasan sebesar <b>'+tampilRupiah(x.nilaiPelepasan)+' ('+terbilang(parseRupiah(x.nilaiPelepasan))+' rupiah)</b>.</p>':''}
-  <p>Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
-  <p style="text-align:right">Simpang Katis, ${tgl}<br><br><br><b>${esc(x.nama)}</b></p>
-  <p><small>Dicetak dari SI PERETAS — periksa kembali redaksi resmi sebelum ditandatangani.</small></p></div>`);
-  w.document.close();w.print();};
+  <tr><td>Sebelah barat</td><td>: ${esc(batasTampil(x.batasBarat,x.batasBaratM2))}</td></tr></table>`:''}
+  ${x.lat&&x.lng?'<p>Titik koordinat: '+esc(x.lat)+', '+esc(x.lng)+'.</p>':''}
+  ${x.kmzNama?'<p>File titik koordinat terlampir: '+esc(x.kmzNama)+' ('+(x.kmzTitik||[]).length+' titik).</p>':''}
+  ${jenis==='pelepasan'&&parseRupiah(x.nilaiPelepasan)?'<p style="text-align:justify">Pelepasan penguasaan fisik bidang tanah tersebut dilakukan dengan nilai ganti rugi pelepasan sebesar <b>'+tampilRupiah(x.nilaiPelepasan)+' ('+terbilang(parseRupiah(x.nilaiPelepasan))+' rupiah)</b>.</p>':''}
+  <p style="text-align:justify">Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
+  <div style="display:flex;justify-content:flex-end;margin-top:22px"><div style="width:46%;text-align:center">
+    Simpang Katis, ${tgl}<br><br><br><br><b><u>${esc(x.nama||'………………………………')}</u></b>
+  </div></div>
+  <p><small>Dicetak dari SI PERETAS — periksa kembali redaksi resmi sebelum ditandatangani.</small></p></div>`;
+}
+window.previewSurat=(jenis,id)=>{
+  const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);if(!x)return;
+  tampilViewerSurat({
+    judul:'Preview '+label,html:htmlSuratUmum(jenis,x),
+    namaFile:'Surat-'+jenis+'-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-'),
+    detail:[['Jenis Surat',label],['Nomor',x.nomor],['Tanggal',x.tanggal||'-'],['Desa',x.desa],['Luas',(x.luas||'-')+' m²']],
+    tujuan:[['a.n.',x.nama],['Alamat',x.alamat],['Desa / Kecamatan',(x.desa||'-')+' / Simpang Katis']],
+    lampiran:x.kmzNama?1:0});
+};
+window.cetakSurat=(jenis,id)=>{
+  const {kol,label}=JENIS_SURAT[jenis];const x=db[kol].find(y=>y.id===id);if(!x)return;
+  previewSuratTerakhir={judul:label+' '+x.nomor,html:htmlSuratUmum(jenis,x),
+    namaFile:'Surat-'+jenis+'-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-')};
+  cetakPreviewSurat();
+};
 
 /* ---------- Surat Pembatalan ----------
    Mengikuti contoh resmi Surat Pernyataan Pembatalan Surat Tanah:
@@ -1876,20 +1922,82 @@ function htmlPembatalan(x){
   ${x.catatanBsre?'<p style="font-size:11px;font-style:italic;margin-top:26px">Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).</p>':''}
   </div>`;
 }
+/* ---------- Preview surat gaya SRIKANDI ----------
+   Panel Detail Naskah Dinas + Tujuan di atas, toolbar hitam
+   (halaman 1/1, zoom -/+, reset, download, cetak, fullscreen),
+   lembar A4 putih di tengah latar abu-abu. */
 let previewPembatalanTerakhir=null;
+let previewSuratTerakhir=null;
+let skZoom=1;
+function tampilViewerSurat(cfg){
+  previewSuratTerakhir=cfg;
+  $('#modal-judul').textContent=cfg.judul;
+  const grid=rows=>'<div class="sk-grid">'+rows.map(([k,v])=>'<div>'+esc(k)+'<br><b>'+esc(v??'-')+'</b></div>').join('')+'</div>';
+  $('#modal-isi').innerHTML=`<div class="srikandi">
+    <div class="sk-panel"><div class="sk-detail">▦ Detail Naskah Dinas</div>${grid(cfg.detail||[])}</div>
+    <div class="sk-panel"><div class="sk-tujuan">👥 Tujuan</div>${grid(cfg.tujuan||[])}</div>
+    <div class="sk-viewer" id="sk-viewer">
+      <div class="sk-toolbar">
+        <div class="sk-group"><button title="Thumbnail halaman" disabled>▦</button>
+          <button title="Halaman sebelumnya" disabled>‹</button>
+          <input class="sk-page-input" value="1" readonly aria-label="Halaman"> <span>/ 1</span>
+          <button title="Halaman berikutnya" disabled>›</button></div>
+        <div class="sk-group"><button title="Perkecil" onclick="zoomPreviewSurat(-0.1)">🔍−</button>
+          <span id="sk-zoom-label" style="min-width:44px;text-align:center">100%</span>
+          <button title="Perbesar" onclick="zoomPreviewSurat(0.1)">🔍+</button>
+          <button title="Zoom pas lebar" onclick="zoomPasPreviewSurat()">⟳</button></div>
+        <div class="sk-group"><button title="Download / Ekspor Word (.doc)" onclick="eksporPreviewSurat()">⬇</button>
+          <button title="Cetak / PDF" onclick="cetakPreviewSurat()">🖨</button>
+          <button title="Layar penuh" onclick="fullscreenPreviewSurat()">⛶</button></div>
+      </div>
+      <div class="sk-stage" id="sk-stage"><div class="sk-page-wrap" id="sk-page-wrap">${cfg.html}</div></div>
+    </div>
+    <div class="sk-lampiran">${cfg.lampiran||0} Lampiran <span>${cfg.lampiran?'ADA':'TIDAK ADA'}</span></div>
+  </div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end">
+    <button class="act" onclick="eksporPreviewSurat()">⬇ Ekspor Word (.doc)</button>
+    <button class="act" onclick="cetakPreviewSurat()">🖨 Cetak / PDF</button>
+    <button class="act" onclick="tutupModal()">✕ Tutup</button></div>
+  <p class="mut">Periksa nama, nomor, luas, dan isi surat pada preview ini sebelum mencetak/mengekspor.</p>`;
+  $('#modal').classList.remove('hide');
+  requestAnimationFrame(zoomPasPreviewSurat);
+}
+function terapkanZoomPreviewSurat(){
+  const wrap=document.getElementById('sk-page-wrap'),stage=document.getElementById('sk-stage'),
+    label=document.getElementById('sk-zoom-label');
+  if(!wrap||!stage)return;
+  skZoom=Math.min(2,Math.max(0.3,skZoom));
+  wrap.style.transform='scale('+skZoom+')';
+  const tinggi=wrap.firstElementChild?wrap.firstElementChild.offsetHeight:1123;
+  wrap.style.height=(tinggi*skZoom)+'px';
+  if(label)label.textContent=Math.round(skZoom*100)+'%';
+}
+window.zoomPreviewSurat=d=>{skZoom+=d;terapkanZoomPreviewSurat();};
+window.zoomPasPreviewSurat=()=>{
+  const stage=document.getElementById('sk-stage');if(!stage)return;
+  skZoom=Math.min(1,Math.max(0.3,(stage.clientWidth-36)/794));
+  terapkanZoomPreviewSurat();
+};
+window.fullscreenPreviewSurat=()=>{
+  const v=document.getElementById('sk-viewer');if(!v)return;
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(v.requestFullscreen)v.requestFullscreen().then(()=>setTimeout(zoomPasPreviewSurat,250)).catch(()=>{});
+};
+document.addEventListener('fullscreenchange',()=>setTimeout(zoomPasPreviewSurat,200));
 function tampilPreviewPembatalan(x){
   previewPembatalanTerakhir=x;
-  $('#modal-judul').textContent='Preview Surat Pernyataan Pembatalan Surat Tanah';
-  $('#modal-isi').innerHTML='<div class="row" style="margin-bottom:10px;justify-content:flex-end">'
-    +'<button class="act" onclick="eksporPembatalan()">⬇ Ekspor Word (.doc)</button>'
-    +'<button class="act" onclick="cetakPreviewPembatalan()">🖨 Cetak / PDF</button></div>'
-    +'<div class="surat-preview">'+htmlPembatalan(x)+'</div>'
-    +'<div class="row" style="margin-top:12px;justify-content:flex-end">'
-    +'<button class="act" onclick="eksporPembatalan()">⬇ Ekspor Word (.doc)</button>'
-    +'<button class="act" onclick="cetakPreviewPembatalan()">🖨 Cetak / PDF</button>'
-    +'<button class="act" onclick="tutupModal()">✕ Tutup</button></div>'
-    +'<p class="mut">Periksa nama, nomor, luas, dan alasan pada preview ini sebelum mencetak/mengekspor.</p>';
-  $('#modal').classList.remove('hide');
+  tampilViewerSurat({
+    judul:'Preview Surat Pernyataan Pembatalan Surat Tanah',
+    html:htmlPembatalan(x),
+    namaFile:'Surat-Pembatalan-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,''),
+    detail:[['Jenis Surat','Surat Pernyataan Pembatalan Surat Tanah'],['Nomor',x.nomor],
+      ['Tanggal',x.tanggal||'-'],['Desa',x.desa],
+      ['Dasar Surat Kepala Desa',x.nomorSuratKepalaDesa||'-'],
+      ['Penandatangan',(x.namaCamat||'-')+' ('+(x.jabatanCamat||'Camat Simpang Katis')+')']],
+    tujuan:[['a.n.',x.nama],['Alamat',x.alamat],
+      ['Desa / Kecamatan',(x.desa||'-')+' / Simpang Katis'],
+      ['Surat yang Dibatalkan',rincianPembatalan(x).map(r=>[r.nomorPenguasaan?'SPPFBT '+r.nomorPenguasaan:'',r.nomorPelepasan?'SPPPFBT '+r.nomorPelepasan:''].filter(Boolean).join(' · ')).join(' | ')||'-']],
+    lampiran:0});
 }
 window.previewPembatalan=id=>{const x=db.suratPembatalan.find(y=>y.id===id);if(x)tampilPreviewPembatalan(x);};
 window.previewPembatalanForm=()=>{
@@ -1901,34 +2009,39 @@ window.previewPembatalanForm=()=>{
   if(!d.tanggal)d.tanggal=new Date().toISOString().slice(0,10);
   tampilPreviewPembatalan(d);
 };
-window.cetakPreviewPembatalan=()=>{
-  if(!previewPembatalanTerakhir)return;
-  const x=previewPembatalanTerakhir;
+window.cetakPreviewSurat=()=>{
+  if(!previewSuratTerakhir)return;
+  const cfg=previewSuratTerakhir;
   const w=window.open('','_blank');
-  w.document.write('<title>Surat Pernyataan Pembatalan Surat Tanah '+esc(x.nomor||'')+'</title>'
-    +'<style>@media print{body{margin:0}.surat-lembar{box-shadow:none;max-width:none}}'
+  w.document.write('<title>'+esc(cfg.judul)+'</title>'
+    +'<style>@page{size:A4;margin:18mm}@media print{body{margin:0}.surat-lembar{box-shadow:none;max-width:none;padding:0}}'
     +'.surat-lembar{background:#fff;color:#111;max-width:760px;margin:24px auto;padding:34px 38px;font-family:\'Times New Roman\',Times,serif;font-size:15px;line-height:1.65}'
     +'.surat-lembar table{width:100%;border-collapse:collapse}'
     +'.surat-lembar .rincian th,.surat-lembar .rincian td{border:1px solid #111;padding:5px 7px;vertical-align:top;text-align:left}'
     +'.surat-lembar .rincian th{text-align:center}</style>'
-    +htmlPembatalan(x));
+    +cfg.html);
   w.document.close();w.focus();w.print();
 };
-window.eksporPembatalan=()=>{
-  if(!previewPembatalanTerakhir)return;
-  const x=previewPembatalanTerakhir;
+window.cetakPreviewPembatalan=()=>cetakPreviewSurat();
+window.eksporPreviewSurat=()=>{
+  if(!previewSuratTerakhir)return;
+  const cfg=previewSuratTerakhir;
   const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8">'
-    +'<title>Surat Pernyataan Pembatalan Surat Tanah</title><style>'
+    +'<title>'+esc(cfg.judul)+'</title><style>'
     +'.surat-lembar{font-family:\'Times New Roman\',Times,serif;font-size:12pt;line-height:1.5;color:#000}'
     +'.surat-lembar table{width:100%;border-collapse:collapse}'
     +'.surat-lembar .rincian th,.surat-lembar .rincian td{border:1px solid #000;padding:4px 6px;vertical-align:top}'
-    +'</style></head><body>'+htmlPembatalan(x)+'</body></html>';
-  const nama='Surat-Pembatalan-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.doc';
+    +'</style></head><body>'+cfg.html+'</body></html>';
+  const nama=(cfg.namaFile||'Surat')+'.doc';
   unduh(new Blob(['\ufeff'+html],{type:'application/msword;charset=utf-8'}),nama);
-  audit('suratPembatalan','ekspor',nama);simpan();
+  audit('surat','ekspor',nama);simpan();
 };
+window.eksporPembatalan=()=>eksporPreviewSurat();
 window.cetakPembatalan=id=>{const x=db.suratPembatalan.find(y=>y.id===id);if(!x)return;
-  previewPembatalanTerakhir=x;cetakPreviewPembatalan();};
+  previewPembatalanTerakhir=x;
+  previewSuratTerakhir={judul:'Surat Pernyataan Pembatalan Surat Tanah '+x.nomor,html:htmlPembatalan(x),
+    namaFile:'Surat-Pembatalan-'+String(x.nomor||'').replace(/[^A-Za-z0-9]+/g,'-')};
+  cetakPreviewSurat();};
 
 /* ---------- Rekap otomatis ---------- */
 let filterRekap={desa:'',jenis:'',tahun:''};
