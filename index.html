@@ -598,6 +598,14 @@ nav button .nav-label{width:auto!important;height:auto!important;min-width:0;fle
   .desa-mini img{width:26px;height:24px;flex-basis:26px}
   .desa-mini b{font-size:11px}
 }
+
+.profil-menu{position:relative}
+.profil-menu .profil-btn{font-size:13px!important;padding:7px 12px!important;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+.profil-btn:hover{background:rgba(255,255,255,.28)}
+.profil-dropdown{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 18px 44px rgba(2,12,40,.35);padding:8px;z-index:1200}
+.profil-dropdown .profil-nama{padding:8px 10px;font-weight:800;border-bottom:1px solid #e2e8f0;margin-bottom:6px}
+.profil-dropdown button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px;border-radius:9px;cursor:pointer;font-size:14px}
+.profil-dropdown button:hover{background:#eff6ff}
 </style>
 </head>
 <body>
@@ -609,7 +617,6 @@ nav button .nav-label{width:auto!important;height:auto!important;min-width:0;fle
   <div class="side-foot">
     <label style="color:#dbeafe;margin:0">Mode akses</label>
     <select id="mode"><option value="pengelola">Pengelola</option><option value="publik">Publik</option></select>
-    <div id="auth-aksi" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </aside>
 <div class="wrap">
@@ -627,6 +634,7 @@ nav button .nav-label{width:auto!important;height:auto!important;min-width:0;fle
     <span id="teks-sinkron" class="chip chip-sinkron"></span>
     <button id="btn-install" class="hide" type="button">⬇ Install App</button>
     <select id="mode-mobile" style="width:auto;padding:7px 10px" aria-label="Mode akses"><option value="pengelola">Pengelola</option><option value="publik">Publik</option></select>
+    <div id="auth-aksi" class="profil-menu"></div>
   </div>
 </header>
 <main>
@@ -1892,11 +1900,17 @@ window.gantiPassword=()=>{
 function renderAuth(){
   const el=$('#auth-aksi');if(!el)return;
   el.innerHTML=sudahLogin()
-    ?`<span style="opacity:.85">👤 ${esc(ambilAuth()?.username||'Pengelola')}</span>
-      <button class="act" onclick="gantiPassword()">🔑 Ganti password</button>
-      <button class="act" onclick="logout()">Keluar</button>`
-    :`<button class="act" onclick="tampilLogin()">🔐 Login Pengelola</button>`;
+    ?`<button type="button" class="profil-btn" onclick="toggleProfilMenu(event)" aria-haspopup="menu">👤 ${esc(ambilAuth()?.username||'Pengelola')} ▾</button>
+      <div class="profil-dropdown hide" id="profil-dropdown" role="menu">
+        <div class="profil-nama">👤 ${esc(ambilAuth()?.username||'Pengelola')}<br><small style="font-weight:600;color:#64748b">Pengelola SI PERETAS</small></div>
+        <button type="button" onclick="tutupProfilMenu();gantiPassword()">🔑 Ganti password</button>
+        <button type="button" onclick="tutupProfilMenu();logout()">🚪 Keluar</button>
+      </div>`
+    :`<button type="button" class="profil-btn" onclick="tampilLogin()">🔐 Login Pengelola</button>`;
 }
+window.toggleProfilMenu=e=>{e.stopPropagation();const d=$('#profil-dropdown');if(d)d.classList.toggle('hide');};
+window.tutupProfilMenu=()=>{const d=$('#profil-dropdown');if(d)d.classList.add('hide');};
+document.addEventListener('click',e=>{if(!e.target.closest('#auth-aksi'))tutupProfilMenu();});
 if(!sudahLogin()){setMode('publik');tampilLogin();}
 function perbaruiJamHeader(){
   const kini=new Date();
@@ -1908,7 +1922,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230c').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230d').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
