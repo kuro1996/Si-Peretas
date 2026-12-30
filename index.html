@@ -665,6 +665,49 @@ nav button .nav-label{width:auto!important;height:auto!important;min-width:0;fle
 .profil-status{padding:8px 10px;font-size:12.5px;color:#475569;border-top:1px solid #e2e8f0;margin-top:6px;line-height:1.6}
 .profil-status .dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#94a3b8}
 .profil-status .dot.on{background:#10b981}.profil-status .dot.off{background:#f59e0b}
+
+/* ===== Pemilih tanggal 3D glassmorphic (kalender kaca menyala) ===== */
+input[type=date]{cursor:pointer;background:linear-gradient(135deg,#eff6ff,#fff 55%,#f5f3ff);border-color:#bfdbfe;font-weight:600;color:#1e3a8a}
+input[type=date]:hover{border-color:#60a5fa;box-shadow:0 6px 18px rgba(37,99,235,.18)}
+.kal-overlay{position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:kalFade .18s ease}
+@keyframes kalFade{from{opacity:0}to{opacity:1}}
+@keyframes kalPop{from{opacity:0;transform:translateY(16px) scale(.96) rotateX(6deg)}to{opacity:1;transform:none}}
+@keyframes kalPutar{to{transform:rotate(360deg)}}
+@keyframes kalJarum{to{transform:rotate(360deg)}}
+.kal-box{position:relative;width:min(380px,100%);perspective:900px;animation:kalPop .28s cubic-bezier(.2,1.4,.4,1)}
+.kal-rings{position:absolute;top:-16px;left:0;right:0;display:flex;justify-content:space-evenly;z-index:3;pointer-events:none}
+.kal-rings i{width:22px;height:34px;border-radius:50%;border:5px solid transparent;background:linear-gradient(#0b1226,#0b1226) padding-box,linear-gradient(180deg,#fde68a,#b45309 55%,#fbbf24) border-box;box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.5)}
+.kal-card{position:relative;overflow:hidden;border-radius:22px;padding:26px 18px 16px;color:#e0f2fe;background:linear-gradient(160deg,rgba(30,41,59,.92),rgba(15,23,42,.96) 55%,rgba(49,46,129,.94));border:1px solid rgba(125,211,252,.45);box-shadow:0 30px 70px rgba(2,6,23,.65),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -18px 34px rgba(56,189,248,.12),0 0 34px rgba(34,211,238,.25);backdrop-filter:blur(14px)}
+.kal-card:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 88% 8%,rgba(217,70,239,.28),transparent 34%),radial-gradient(circle at 8% 96%,rgba(34,211,238,.24),transparent 36%);pointer-events:none}
+.kal-gear{position:absolute;color:rgba(251,191,36,.5);font-size:54px;line-height:1;animation:kalPutar 18s linear infinite;pointer-events:none;text-shadow:0 0 14px rgba(251,191,36,.35)}
+.kal-gear.g1{top:66px;right:22px;font-size:30px;opacity:.55}.kal-gear.g2{bottom:-14px;right:8px}.kal-gear.g3{bottom:44px;left:-16px;font-size:34px;color:rgba(148,163,184,.4);animation-direction:reverse}
+.kal-clock{position:absolute;top:22px;right:14px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#164e63,#0f172a 68%);border:3px solid #cbd5e1;box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 18px rgba(34,211,238,.55),inset 0 0 14px rgba(34,211,238,.5);pointer-events:none}
+.kal-clock:before,.kal-clock:after{content:'';position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:99px}
+.kal-clock:before{width:4px;height:17px;margin-left:-2px;background:#67e8f9;box-shadow:0 0 8px #22d3ee;animation:kalJarum 36s linear infinite}
+.kal-clock:after{width:3px;height:24px;margin-left:-1.5px;background:#e879f9;box-shadow:0 0 8px #d946ef;animation:kalJarum 6s linear infinite}
+.kal-clock i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:linear-gradient(135deg,#fde68a,#d97706);box-shadow:0 0 8px rgba(251,191,36,.8)}
+.kal-head{position:relative;display:flex;align-items:center;gap:8px;margin-right:72px;min-height:52px}
+.kal-nav{flex:0 0 38px;width:38px;height:38px;border-radius:12px;border:1px solid rgba(125,211,252,.5);background:rgba(14,116,144,.35);color:#a5f3fc;font-size:19px;font-weight:800;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.35)}
+.kal-nav:hover{background:rgba(8,145,178,.55);color:#fff}
+.kal-title{flex:1;text-align:center;min-width:0}
+.kal-title select{width:auto;max-width:100%;display:inline-block;padding:6px 4px;border:1px solid rgba(125,211,252,.4);border-radius:10px;background:rgba(15,23,42,.75);color:#e0f2fe;font-weight:800;font-size:15px;cursor:pointer}
+.kal-title select option{color:#0f172a;background:#fff}
+.kal-sub{position:relative;text-align:center;font-size:12px;color:#a5f3fc;letter-spacing:.4px;margin:2px 0 10px;text-shadow:0 0 10px rgba(34,211,238,.7)}
+.kal-week,.kal-days{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.kal-week span{text-align:center;font-size:11px;font-weight:800;letter-spacing:.6px;color:#c4b5fd;padding:4px 0;text-transform:uppercase}
+.kal-week span:first-child{color:#f9a8d4}
+.kal-day{height:42px;border-radius:12px;border:1px solid rgba(103,232,249,.38);background:linear-gradient(160deg,rgba(8,145,178,.28),rgba(30,27,75,.55));color:#a5f3fc;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s,background .12s}
+.kal-day:hover{transform:translateY(-2px) scale(1.05);color:#fff;border-color:#67e8f9;box-shadow:0 0 16px rgba(34,211,238,.65),inset 0 1px 0 rgba(255,255,255,.4)}
+.kal-day.ungu{border-color:rgba(232,121,249,.45);color:#f0abfc;background:linear-gradient(160deg,rgba(162,28,175,.3),rgba(30,27,75,.55))}
+.kal-day.ungu:hover{border-color:#e879f9;box-shadow:0 0 16px rgba(217,70,239,.65)}
+.kal-day.luar{opacity:.28}
+.kal-day.hari-ini{border:2px solid #fbbf24;color:#fde68a;box-shadow:0 0 16px rgba(251,191,36,.75),inset 0 0 12px rgba(251,191,36,.25)}
+.kal-day.terpilih{background:linear-gradient(135deg,#06b6d4,#8b5cf6 60%,#d946ef);color:#fff;border-color:#fff;box-shadow:0 0 22px rgba(139,92,246,.9),0 8px 18px rgba(0,0,0,.4);transform:scale(1.07)}
+.kal-foot{position:relative;display:flex;gap:8px;margin-top:14px}
+.kal-foot button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid rgba(125,211,252,.45);background:rgba(14,116,144,.32);color:#e0f2fe;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.kal-foot button:hover{background:rgba(8,145,178,.55);color:#fff}
+.kal-foot .kal-hapus{color:#fda4af;border-color:rgba(253,164,175,.4)}
+@media(max-width:420px){.kal-card{padding:24px 12px 14px}.kal-day{height:40px;font-size:14px;border-radius:10px}.kal-week,.kal-days{gap:4px}.kal-clock{width:52px;height:52px}.kal-head{margin-right:60px}}
 </style>
 </head>
 <body>
@@ -2517,7 +2560,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230e').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230f').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
@@ -2530,6 +2573,86 @@ $('#btn-install').onclick=async()=>{
   promptInstall=null;$('#btn-install').classList.add('hide');
 };
 window.addEventListener('appinstalled',()=>$('#btn-install').classList.add('hide'));
+
+/* ===== Pemilih tanggal 3D glassmorphic untuk semua input tanggal ===== */
+(function(){
+  const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  let inputAktif=null,tampil=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  function parse(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+  function tutup(){const o=document.getElementById('kal-overlay');if(o)o.remove();inputAktif=null;document.removeEventListener('keydown',esc);}
+  function esc(e){if(e.key==='Escape')tutup();}
+  function pilih(d){
+    if(!inputAktif)return;
+    inputAktif.value=iso(d);
+    inputAktif.dispatchEvent(new Event('input',{bubbles:true}));
+    inputAktif.dispatchEvent(new Event('change',{bubbles:true}));
+    tutup();
+  }
+  function gambar(){
+    const box=document.getElementById('kal-isi');if(!box)return;
+    const th=tampil.getFullYear(),bl=tampil.getMonth();
+    const terpilih=parse(inputAktif&&inputAktif.value);
+    const kini=new Date();
+    const awal=new Date(th,bl,1),mulai=new Date(th,bl,1-awal.getDay());
+    let sel='';
+    for(let i=0;i<42;i++){
+      const d=new Date(mulai.getFullYear(),mulai.getMonth(),mulai.getDate()+i);
+      const kelas=['kal-day'];
+      if(d.getMonth()!==bl)kelas.push('luar');
+      if(i%7>=5)kelas.push('ungu');
+      if(iso(d)===iso(kini))kelas.push('hari-ini');
+      if(terpilih&&iso(d)===iso(terpilih))kelas.push('terpilih');
+      sel+='<button type="button" class="'+kelas.join(' ')+'" data-kal="'+iso(d)+'" aria-label="'+d.getDate()+' '+BULAN[d.getMonth()]+' '+d.getFullYear()+'">'+d.getDate()+'</button>';
+    }
+    const thnAwal=Math.min(th-80,1900),thnAkhir=Math.max(th+15,kini.getFullYear()+15);
+    let opsiBulan='',opsiTahun='';
+    BULAN.forEach((b,i)=>{opsiBulan+='<option value="'+i+'"'+(i===bl?' selected':'')+'>'+b+'</option>';});
+    for(let y=thnAkhir;y>=thnAwal;y--)opsiTahun+='<option value="'+y+'"'+(y===th?' selected':'')+'>'+y+'</option>';
+    box.innerHTML=
+      '<div class="kal-head"><button type="button" class="kal-nav" data-nav="-1" aria-label="Bulan sebelumnya">‹</button>'
+      +'<div class="kal-title"><select id="kal-bulan" aria-label="Pilih bulan">'+opsiBulan+'</select> <select id="kal-tahun" aria-label="Pilih tahun">'+opsiTahun+'</select></div>'
+      +'<button type="button" class="kal-nav" data-nav="1" aria-label="Bulan berikutnya">›</button></div>'
+      +'<div class="kal-sub">✦ '+BULAN[bl]+' '+th+' ✦</div>'
+      +'<div class="kal-week">'+HARI.map(h=>'<span>'+h+'</span>').join('')+'</div>'
+      +'<div class="kal-days">'+sel+'</div>'
+      +'<div class="kal-foot"><button type="button" id="kal-hari-ini">📅 Hari Ini</button><button type="button" class="kal-hapus" id="kal-hapus">Hapus</button><button type="button" id="kal-batal">Batal</button></div>';
+    box.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{tampil=new Date(th,bl+ +b.dataset.nav,1);gambar();});
+    box.querySelectorAll('[data-kal]').forEach(b=>b.onclick=()=>pilih(parse(b.dataset.kal)));
+    document.getElementById('kal-bulan').onchange=e=>{tampil=new Date(th,+e.target.value,1);gambar();};
+    document.getElementById('kal-tahun').onchange=e=>{tampil=new Date(+e.target.value,bl,1);gambar();};
+    document.getElementById('kal-hari-ini').onclick=()=>pilih(new Date());
+    document.getElementById('kal-hapus').onclick=()=>{
+      if(inputAktif){inputAktif.value='';inputAktif.dispatchEvent(new Event('input',{bubbles:true}));inputAktif.dispatchEvent(new Event('change',{bubbles:true}));}
+      tutup();
+    };
+    document.getElementById('kal-batal').onclick=tutup;
+  }
+  function buka(input){
+    tutup();inputAktif=input;
+    tampil=parse(input.value)||new Date();tampil=new Date(tampil.getFullYear(),tampil.getMonth(),1);
+    const o=document.createElement('div');
+    o.id='kal-overlay';o.className='kal-overlay';o.setAttribute('role','dialog');o.setAttribute('aria-label','Pilih tanggal');
+    o.innerHTML='<div class="kal-box"><div class="kal-rings"><i></i><i></i><i></i><i></i><i></i></div>'
+      +'<div class="kal-card"><span class="kal-gear g1">⚙</span><span class="kal-gear g2">⚙</span><span class="kal-gear g3">⚙</span>'
+      +'<div class="kal-clock" aria-hidden="true"><i></i></div><div id="kal-isi"></div></div></div>';
+    o.addEventListener('click',e=>{if(e.target===o)tutup();});
+    document.body.appendChild(o);
+    document.addEventListener('keydown',esc);
+    gambar();
+  }
+  document.addEventListener('click',e=>{
+    const input=e.target.closest&&e.target.closest('input[type="date"]');
+    if(input&&!input.disabled&&!input.readOnly){e.preventDefault();input.blur();buka(input);}
+  },true);
+  document.addEventListener('focusin',e=>{
+    const input=e.target.closest&&e.target.closest('input[type="date"]');
+    if(input&&!input.disabled&&!input.readOnly&&!document.getElementById('kal-overlay')){input.blur();buka(input);}
+  });
+})();
+
 render();sinkronkanOutbox();muatDaftarKmz(true);
 </script>
 </body>
