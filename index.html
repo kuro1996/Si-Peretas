@@ -45,7 +45,13 @@ main{padding:32px;max-width:none;width:100%;margin:0 auto}
 label{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px;font-weight:500}
 input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:14px;transition:all .25s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.12)}
-.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl{overflow-x:auto}
+.arsip-row{cursor:pointer}.arsip-row:hover{background:#eff6ff}
+#isi-arsip table{font-size:13px;min-width:0}
+#isi-arsip th,#isi-arsip td{padding:9px 8px}
+#isi-arsip .arsip-nomor,#isi-arsip .arsip-tanggal{white-space:nowrap}
+#isi-arsip .arsip-aksi{display:flex;flex-direction:column;gap:6px}
+#isi-arsip .arsip-aksi button.act{padding:7px 10px;font-size:12px;white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
 th{color:#64748b;text-align:left;padding:0 12px 12px;font-weight:500;font-size:12px;border-bottom:1px solid #f1f5f9}
 
 td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
@@ -979,23 +985,114 @@ window.cetak=id=>{const t=db.transaksi.find(x=>x.id===id),b=db.bidang.find(x=>x.
   <p><small>Dicetak ${new Date().toLocaleString('id-ID')} — dokumen ringkasan internal, bukan pengganti akta resmi.</small></p>`);
   w.document.close();w.print();};
 
-/* ---------- Arsip & riwayat ---------- */
+/* ---------- Arsip surat (otomatis) & riwayat ----------
+   Menu Arsip HANYA berisi catatan arsip otomatis dari data yang sudah
+   diinput di Surat Penguasaan, Surat Pelepasan, dan Surat Pembatalan.
+   Tidak ada form catat arsip manual lagi (data arsip manual lama tetap
+   tersimpan di backup, tidak ditampilkan). Klik baris arsip (pengelola)
+   membuka preview suratnya gaya SRIKANDI. Mode publik: NIK termasking,
+   alamat/alasan tidak tampil, preview surat tidak dibuka. */
+let filterArsip={q:'',jenis:'',desa:'',tahun:''};
+const LABEL_ARSIP={penguasaan:'Penguasaan (SPPFBT)',pelepasan:'Pelepasan (SPPPFBT)',pembatalan:'Pembatalan'};
+function dataArsip(){
+  const nomorDibatalkan=new Set();
+  db.suratPembatalan.forEach(x=>{
+    const rincian=Array.isArray(x.rincian)&&x.rincian.length?x.rincian
+      :[{nomorPenguasaan:x.nomorPenguasaan,nomorPelepasan:x.nomorPelepasan}];
+    rincian.forEach(r=>{[r.nomorPenguasaan,r.nomorPelepasan].forEach(n=>{
+      String(n||'').split(';').map(v=>v.trim()).filter(Boolean).forEach(v=>nomorDibatalkan.add(v));});});
+  });
+  const baris=[];
+  [['penguasaan','suratPenguasaan'],['pelepasan','suratPelepasan'],['pembatalan','suratPembatalan']]
+  .forEach(([jenis,kol])=>db[kol].forEach(x=>baris.push({
+    jenis,id:x.id,nama:x.nama||'-',nik:x.nik||'',desa:x.desa||'-',
+    nomor:x.nomor||'-',tanggal:x.tanggal||'',
+    tahun:String(x.tanggal||'').slice(0,4)||'-',
+    luas:x.luas||'',
+    status:jenis==='pembatalan'?'Surat Pembatalan':(nomorDibatalkan.has(x.nomor)?'Sudah Dibatalkan':'Belum Dibatalkan'),
+    kmzNama:x.kmzNama||''
+  })));
+  return baris.sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))
+    ||String(b.nomor).localeCompare(String(a.nomor)));
+}
+function arsipTersaring(){
+  const q=filterArsip.q.trim().toLowerCase();
+  return dataArsip().filter(a=>{
+    if(filterArsip.jenis&&a.jenis!==filterArsip.jenis)return false;
+    if(filterArsip.desa&&a.desa!==filterArsip.desa)return false;
+    if(filterArsip.tahun&&a.tahun!==filterArsip.tahun)return false;
+    if(!q)return true;
+    const kata=[a.nama,a.nomor,a.desa,LABEL_ARSIP[a.jenis],a.tahun,a.status,
+      publik()?'':a.nik].join(' ').toLowerCase();
+    return q.split(/\s+/).every(k=>kata.includes(k));
+  });
+}
+window.aturFilterArsip=(kunci,nilai)=>{filterArsip[kunci]=nilai;isiArsip();};
+window.resetFilterArsip=()=>{filterArsip={q:'',jenis:'',desa:'',tahun:''};renderArsip();};
+window.cetakUlangArsip=(jenis,id)=>{
+  if(publik())return alert('Cetak ulang surat hanya untuk pengelola.');
+  if(jenis==='pembatalan')cetakPembatalan(id);else cetakSurat(jenis,id);
+};
+window.bukaPreviewArsip=(jenis,id)=>{
+  if(publik())return alert('Preview surat hanya untuk pengelola. Masuk sebagai pengelola untuk melihat lembar suratnya.');
+  if(jenis==='pembatalan')previewPembatalan(id);else previewSurat(jenis,id);
+};
+function isiArsip(){
+  const wadah=$('#isi-arsip');if(!wadah)return;
+  const semua=dataArsip(),rows=arsipTersaring();
+  const hitung=j=>semua.filter(a=>a.jenis===j).length;
+  wadah.innerHTML=`
+  <p class="mut" style="margin:0 0 10px">Total arsip <b>${semua.length}</b> surat
+    (Penguasaan ${hitung('penguasaan')} · Pelepasan ${hitung('pelepasan')} · Pembatalan ${hitung('pembatalan')})
+    — menampilkan <b>${rows.length}</b> hasil${filterArsip.q||filterArsip.jenis||filterArsip.desa||filterArsip.tahun?' sesuai pencarian/filter':''}.
+    ${publik()?'NIK termasking di mode publik.':'Klik baris arsip untuk preview, atau tombol Cetak Ulang untuk mencetak lagi suratnya.'}</p>
+  <div class="tbl"><table>
+  <tr><th>Nama</th><th>NIK</th><th>Jenis</th><th>Desa</th><th>Tahun</th><th>Nomor Surat</th><th>Tanggal</th><th>Luas</th><th>Status</th><th></th></tr>
+  ${rows.map(a=>`<tr class="arsip-row" title="${publik()?'Preview hanya untuk pengelola':'Klik untuk preview surat'}"
+      onclick="bukaPreviewArsip('${a.jenis}','${a.id}')">
+    <td><b>${esc(a.nama)}</b>${a.kmzNama?'<br><span class="badge">📍 '+esc(a.kmzNama)+'</span>':''}</td>
+    <td>${maskNIK(a.nik)}</td>
+    <td><span class="badge ${a.jenis==='pembatalan'?'draft':'ok'}">${esc(LABEL_ARSIP[a.jenis])}</span></td>
+    <td>${esc(a.desa)}</td><td>${esc(a.tahun)}</td>
+    <td class="arsip-nomor"><b>${esc(a.nomor)}</b></td><td class="arsip-tanggal">${esc(a.tanggal||'-')}</td>
+    <td>${a.luas?esc(a.luas)+' m²':'-'}</td>
+    <td><span class="badge ${a.status==='Sudah Dibatalkan'?'draft':'ok'}">${esc(a.status)}</span></td>
+    <td><div class="arsip-aksi">${publik()?'':'<button class="act" onclick="event.stopPropagation();bukaPreviewArsip(\''+a.jenis+'\',\''+a.id+'\')">👁 Preview</button><button class="act" title="Cetak ulang surat ini" onclick="event.stopPropagation();cetakUlangArsip(\''+a.jenis+'\',\''+a.id+'\')">🖨 Cetak Ulang</button>'}</div></td></tr>`).join('')
+    ||'<tr><td colspan="10" class="mut">'+(semua.length
+      ?'Tidak ada arsip yang cocok dengan pencarian/filter. <button class="act" onclick="resetFilterArsip()">↩ Reset filter</button>'
+      :'Belum ada arsip. Arsip terisi otomatis setelah surat Penguasaan, Pelepasan, atau Pembatalan diinput.')+'</td></tr>'}
+  </table></div>`;
+}
 function renderArsip(){
-  if(publik()){$('#tab-arsip').innerHTML='<div class="card warn">🔒 Arsip dokumen hanya untuk pengelola.</div>';return;}
-  $('#tab-arsip').innerHTML=`<div class="card"><h3>Catat arsip dokumen</h3><form id="f-arsip"><div class="grid">
-    <div><label>Judul dokumen*</label><input name="judul" required></div>
-    <div><label>Jenis</label><input name="jenis" placeholder="Scan SHM / KTP / AJB"></div>
-    <div><label>Bidang terkait</label><select name="bidangId"><option value="">-</option>${db.bidang.map(b=>`<option value="${b.id}">${esc(b.nama)}</option>`).join('')}</select></div>
-    <div><label>Lokasi simpan fisik</label><input name="lokasi"></div>
-    <div><label>File (hash SHA-256 dicatat, file tidak diunggah)</label><input type="file" id="arsip-file"></div></div>
-    <div class="row" style="margin-top:10px"><button class="act">💾 Simpan arsip</button></div></form></div>
-  <div class="card"><div class="tbl"><table><tr><th>Judul</th><th>Jenis</th><th>Bidang</th><th>Lokasi</th><th>SHA-256</th><th></th></tr>
-  ${db.arsip.map(a=>`<tr><td>${esc(a.judul)}</td><td>${esc(a.jenis||'-')}</td><td>${esc(namaBidang(a.bidangId))}</td><td>${esc(a.lokasi||'-')}</td><td class="mut">${esc((a.hash||'').slice(0,16))}…</td><td><button class="act" onclick="hapus('arsip','${a.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Belum ada arsip.</td></tr>'}</table></div></div>`;
-  $('#f-arsip').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));delete d[''];
-    const file=$('#arsip-file').files[0];
-    if(file){const buf=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',buf);
-      d.hash=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');d.namaFile=file.name;}
-    d.id=uid();db.arsip.push(d);audit('arsip','tambah',d.judul);simpan();render();};
+  const tahunList=[...new Set(dataArsip().map(a=>a.tahun).filter(t=>t&&t!=='-'))].sort().reverse();
+  $('#tab-arsip').innerHTML=`
+  <div class="card"><h3>🗄️ Arsip Surat</h3>
+    <p class="mut" style="margin-top:0">Catatan arsip otomatis dari data yang sudah diinput di
+    <b>Surat Penguasaan</b>, <b>Surat Pelepasan</b>, dan <b>Surat Pembatalan</b> — tidak perlu dicatat manual.</p>
+    <div class="grid">
+      <div style="grid-column:span 2"><label>🔎 Pencarian arsip (nama / NIK / nomor surat)</label>
+        <input type="search" id="cari-arsip" placeholder="Ketik nama, NIK, atau nomor surat…"
+          value="${esc(filterArsip.q)}" oninput="aturFilterArsip('q',this.value)"></div>
+      <div><label>Jenis surat</label>
+        <select onchange="aturFilterArsip('jenis',this.value)">
+          <option value="">Semua jenis</option>
+          ${Object.entries(LABEL_ARSIP).map(([k,v])=>`<option value="${k}" ${filterArsip.jenis===k?'selected':''}>${v}</option>`).join('')}
+        </select></div>
+      <div><label>Desa</label>
+        <select onchange="aturFilterArsip('desa',this.value)">
+          <option value="">Semua desa</option>
+          ${DESA.map(d=>`<option ${filterArsip.desa===d.nama?'selected':''}>${d.nama}</option>`).join('')}
+        </select></div>
+      <div><label>Tahun</label>
+        <select onchange="aturFilterArsip('tahun',this.value)">
+          <option value="">Semua tahun</option>
+          ${tahunList.map(t=>`<option ${filterArsip.tahun===t?'selected':''}>${t}</option>`).join('')}
+        </select></div>
+      <div><label>&nbsp;</label><button class="act" type="button" onclick="resetFilterArsip()">↩ Reset pencarian</button></div>
+    </div>
+  </div>
+  <div class="card"><div id="isi-arsip"></div></div>`;
+  isiArsip();
 }
 function renderRiwayat(){
   if(publik()){$('#tab-riwayat').innerHTML='<div class="card warn">🔒 Audit log hanya untuk pengelola.</div>';return;}
@@ -2119,7 +2216,7 @@ function renderDashboard(){
     ${stat('g-blue','bidang',bidang.length,'Total Bidang Tanah',publik()?'Bidang yang sudah disetujui':'Semua bidang terdaftar')}
     ${stat('g-green','penguasaan',disetujui,'Bidang Disetujui',publik()?'Tampil untuk publik':draft+' masih draft')}
     ${stat('g-amber','transaksi',db.transaksi.length,'Transaksi',publik()?'Transaksi tercatat':'Jual-beli tercatat')}
-    ${stat('g-rose','arsip',publik()?'—':db.arsip.length,'Arsip Dokumen',publik()?'Khusus pengelola':'Dokumen tercatat')}
+    ${stat('g-rose','arsip',db.suratPenguasaan.length+db.suratPelepasan.length+db.suratPembatalan.length,'Arsip Surat','Penguasaan · Pelepasan · Pembatalan')}
   </div>
   <div class="card"><h3>🏘️ Kecamatan Simpang Katis — 10 Desa, ${fmtID(LUAS_KECAMATAN_HA)} ha (${fmtID(LUAS_KECAMATAN_HA/100)} km²)</h3>
   <div class="desa-mini-grid" aria-label="Ringkasan 10 desa">
