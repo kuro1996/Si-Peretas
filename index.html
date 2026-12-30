@@ -1541,23 +1541,26 @@ function renderSurat(jenis){
     +'<div><label>Alamat*</label><input name="alamat" required></div>'
     +'<div><label>Asal tanah* (input manual)</label><input name="asalTanah" required placeholder="mis. warisan / jual beli / garapan"></div>'
     +`<div><label>Desa*</label><select name="desa">${opsiDesa()}</select></div>`
-    +'<div><label>Luas bidang (m²)</label><input name="luas" inputmode="decimal"></div>'
+    +'<div><label>Luas berapa (m²)</label><input name="luas" inputmode="decimal" placeholder="mis. 1200"></div>'
     +'<div><label>Tanggal surat</label><input name="tanggal" type="date"></div>'
-    +'<div><label>Latitude GPS</label><input name="lat" inputmode="decimal"></div>'
-    +'<div><label>Longitude GPS</label><input name="lng" inputmode="decimal"></div>'
+    +'<div><label>Batas utara</label><input name="batasUtara" placeholder="mis. tanah Bapak … / jalan desa"></div>'
+    +'<div><label>Batas selatan</label><input name="batasSelatan" placeholder="mis. sungai / tanah Ibu …"></div>'
+    +'<div><label>Batas timur</label><input name="batasTimur" placeholder="mis. jalan / kebun …"></div>'
+    +'<div><label>Batas barat</label><input name="batasBarat" placeholder="mis. parit / tanah …"></div>'
     +'<div><label>File titik koordinat (.kmz / .kml)</label><input type="file" name="fileKmz" accept=".kmz,.kml" onchange="pratinjauKmzSurat(this,\''+jenis+'\')"></div>'
-    +'</div><p class="mut" id="kmz-status-'+jenis+'">Upload file .kmz/.kml: semua titik, garis, poligon &amp; folder terbaca seperti Google Earth, preview peta satelit langsung muncul, dan file tersimpan otomatis di perangkat. Latitude/longitude manual/GPS boleh dikosongkan bila file KMZ diisi.</p>'
-    +'<div class="row" style="margin-top:10px"><button class="act" type="button" onclick="gpsKeForm(this)">🛰️ Ambil Lokasi GPS</button>'
-    +'<button class="act" type="submit">💾 Simpan</button>'
+    +'</div><p class="mut" id="kmz-status-'+jenis+'">Upload file .kmz/.kml: semua titik, garis, poligon &amp; folder terbaca seperti Google Earth, preview peta satelit langsung muncul, dan file tersimpan otomatis di perangkat. Titik koordinat diambil dari file KMZ/KML bila diisi.</p>'
+    +'<div class="row" style="margin-top:10px"><button class="act" type="submit">💾 Simpan</button>'
     +'<button class="act" type="button" onclick="batalFormSurat(\''+jenis+'\')">✖ Batal</button></div></form></div>'}
   <div class="card"><h3>${label} (${list.length})</h3><div class="tbl"><table>
-  <tr><th>Nomor Surat</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah</th><th>Desa</th><th>Luas</th><th>Tanggal</th><th>Lokasi</th><th></th></tr>
+  <tr><th>Nomor Surat</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah</th><th>Desa</th><th>Luas</th><th>Batas-batas</th><th>Tanggal</th><th>Lokasi</th><th></th></tr>
   ${list.map(x=>`<tr><td><b>${esc(x.nomor)}</b></td><td>${esc(x.nama)}</td><td>${maskNIK(x.nik)}</td>${publik()?'':'<td>'+esc(x.alamat)+'</td>'}
-    <td>${esc(x.asalTanah)}</td><td>${esc(x.desa)}</td><td>${esc(x.luas||'-')} m²</td><td>${esc(x.tanggal||'-')}</td>
+    <td>${esc(x.asalTanah)}</td><td>${esc(x.desa)}</td><td>${esc(x.luas||'-')} m²</td>
+    <td>${(x.batasUtara||x.batasSelatan||x.batasTimur||x.batasBarat)?`U: ${esc(x.batasUtara||'-')}<br>S: ${esc(x.batasSelatan||'-')}<br>T: ${esc(x.batasTimur||'-')}<br>B: ${esc(x.batasBarat||'-')}`:'-'}</td>
+    <td>${esc(x.tanggal||'-')}</td>
     <td>${x.lat&&x.lng?`<a target="_blank" rel="noopener" href="${gmapLink(x.lat+','+x.lng)}">🌐 Google Maps</a><br><span class="mut">${esc(x.lat)}, ${esc(x.lng)}</span>`:'-'}
     ${x.kmzNama?`<br><span class="badge">📍 ${esc(x.kmzNama)}</span><br><span class="mut">${(x.kmzTitik||[]).length} titik${(x.kmzPoligon||[]).length?', '+(x.kmzPoligon||[]).length+' poligon':''}</span>`:''}
     ${(x.lat&&x.lng)||x.kmzId?`<br><button class="act" onclick="lihatPetaSurat('${jenis}','${x.id}')">🗺️ Lihat Peta</button>`:''}</td>
-    <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada surat tercatat.</td></tr>'}
+    <td class="row">${publik()?'':`<button class="act" onclick="cetakSurat('${jenis}','${x.id}')">🖨 Cetak</button><button class="act" onclick="ubahSurat('${jenis}','${x.id}')">✏️ Ubah</button><button class="act" onclick="hapus('${kol}','${x.id}')">🗑</button>`}</td></tr>`).join('')||'<tr><td colspan="11" class="mut">Belum ada surat tercatat.</td></tr>'}
   </table></div>${publik()?'<p class="mut">🔒 Alamat lengkap tidak ditampilkan di mode publik, NIK termasking.</p>':''}</div>`;
   const f=$('#f-'+jenis); if(f)f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
     if(!/^\d{16}$/.test(d.nik||''))return alert('NIK harus tepat 16 digit angka.');
@@ -1617,7 +1620,12 @@ window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[k
   <tr><td>Alamat</td><td>: ${esc(x.alamat)}</td></tr></table>
   <p>Dengan ini menyatakan ${jenis==='penguasaan'?'menguasai secara fisik':'melepaskan penguasaan fisik atas'} bidang tanah
   di Desa ${esc(x.desa)}, Kecamatan Simpang Katis, Kabupaten Bangka Tengah${x.luas?', seluas ± '+esc(x.luas)+' m²':''},
-  yang berasal dari: ${esc(x.asalTanah)}.${x.lat&&x.lng?' Titik koordinat: '+esc(x.lat)+', '+esc(x.lng)+'.':''}${x.kmzNama?' File titik koordinat terlampir: '+esc(x.kmzNama)+' ('+(x.kmzTitik||[]).length+' titik).':''}</p>
+  yang berasal dari: ${esc(x.asalTanah)}.
+  ${(x.batasUtara||x.batasSelatan||x.batasTimur||x.batasBarat)?`</p><p>Bidang tanah tersebut berbatasan dengan:</p>
+  <table><tr><td width="160">Sebelah utara</td><td>: ${esc(x.batasUtara||'-')}</td></tr>
+  <tr><td>Sebelah selatan</td><td>: ${esc(x.batasSelatan||'-')}</td></tr>
+  <tr><td>Sebelah timur</td><td>: ${esc(x.batasTimur||'-')}</td></tr>
+  <tr><td>Sebelah barat</td><td>: ${esc(x.batasBarat||'-')}</td></tr></table><p>`:''}${x.lat&&x.lng?' Titik koordinat: '+esc(x.lat)+', '+esc(x.lng)+'.':''}${x.kmzNama?' File titik koordinat terlampir: '+esc(x.kmzNama)+' ('+(x.kmzTitik||[]).length+' titik).':''}</p>
   <p>Demikian surat pernyataan ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
   <p style="text-align:right">Simpang Katis, ${tgl}<br><br><br><b>${esc(x.nama)}</b></p>
   <p><small>Dicetak dari SI PERETAS — periksa kembali redaksi resmi sebelum ditandatangani.</small></p></div>`);
@@ -1627,10 +1635,10 @@ window.cetakSurat=(jenis,id)=>{const {kol,label}=JENIS_SURAT[jenis];const x=db[k
 let filterRekap={desa:'',jenis:'',tahun:''};
 function dataRekap(){
   const baris=[];
-  db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik (SPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
-  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
-  db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,tanggal:'',lat:b.lat,lng:b.lng,kmzNama:'',koordinat:b.lat&&b.lng?b.lat+', '+b.lng:'',linkMaps:b.lat&&b.lng?gmapLink(b.lat+','+b.lng):''}));
-  db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',tanggal:t.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:''}));
+  db.suratPenguasaan.forEach(x=>baris.push({jenis:'Surat Penguasaan Fisik (SPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.suratPelepasan.forEach(x=>baris.push({jenis:'Surat Pelepasan Fisik (SPPPFBT)',nomor:x.nomor,nama:x.nama,nik:x.nik,alamat:x.alamat,asalTanah:x.asalTanah,desa:x.desa,luas:x.luas,batasUtara:x.batasUtara||'',batasSelatan:x.batasSelatan||'',batasTimur:x.batasTimur||'',batasBarat:x.batasBarat||'',tanggal:x.tanggal,lat:x.lat,lng:x.lng,kmzNama:x.kmzNama||'',koordinat:x.lat&&x.lng?x.lat+', '+x.lng:'',linkMaps:x.lat&&x.lng?gmapLink(x.lat+','+x.lng):''}));
+  db.bidang.forEach(b=>baris.push({jenis:'Bidang Tanah',nomor:b.kode||'-',nama:b.nama,nik:'',alamat:'',asalTanah:b.jenisAlasHak||'',desa:b.desa||'',luas:b.luas,batasUtara:b.utara||'',batasSelatan:b.selatan||'',batasTimur:b.timur||'',batasBarat:b.barat||'',tanggal:'',lat:b.lat,lng:b.lng,kmzNama:'',koordinat:b.lat&&b.lng?b.lat+', '+b.lng:'',linkMaps:b.lat&&b.lng?gmapLink(b.lat+','+b.lng):''}));
+  db.transaksi.forEach(t=>baris.push({jenis:'Transaksi',nomor:t.nomorAkta||'-',nama:namaBidang(t.bidangId),nik:'',alamat:'',asalTanah:namaPihak(t.penjualId)+' → '+namaPihak(t.pembeliId),desa:(db.bidang.find(b=>b.id===t.bidangId)||{}).desa||'',luas:'',batasUtara:'',batasSelatan:'',batasTimur:'',batasBarat:'',tanggal:t.tanggal,lat:'',lng:'',kmzNama:'',koordinat:'',linkMaps:''}));
   return baris.filter(r=>(!filterRekap.desa||r.desa===filterRekap.desa)
     &&(!filterRekap.jenis||r.jenis===filterRekap.jenis)
     &&(!filterRekap.tahun||String(r.tanggal||'').startsWith(filterRekap.tahun)));
@@ -1655,16 +1663,16 @@ function renderRekap(){
     <div><h3>Total per Desa</h3>${perDesa.map(([n,c])=>barisBar(n,c,Math.max(1,...perDesa.map(x=>x[1])))).join('')}</div>
     <div><h3>Total per Jenis</h3>${perJenis.map(([j,c])=>barisBar(j,c,Math.max(1,...perJenis.map(x=>x[1])))).join('')}</div>
   </div></div>
-  <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th><th>Tanggal</th><th>Lokasi</th></tr>
+  <div class="card"><div class="tbl"><table><tr><th>Jenis</th><th>Nomor</th><th>Nama</th><th>NIK</th>${publik()?'':'<th>Alamat</th>'}<th>Asal Tanah / Keterangan</th><th>Desa</th><th>Luas</th><th>Batas U/S/T/B</th><th>Tanggal</th><th>Lokasi</th></tr>
   ${rows.map(r=>`<tr><td>${esc(r.jenis)}</td><td><b>${esc(r.nomor)}</b></td><td>${esc(r.nama)}</td><td>${maskNIK(r.nik)}</td>${publik()?'':'<td>'+esc(r.alamat)+'</td>'}
-    <td>${esc(r.asalTanah)}</td><td>${esc(r.desa)}</td><td>${esc(r.luas||'-')}</td><td>${esc(r.tanggal||'-')}</td>
+    <td>${esc(r.asalTanah)}</td><td>${esc(r.desa)}</td><td>${esc(r.luas||'-')} m²</td><td>${[r.batasUtara,r.batasSelatan,r.batasTimur,r.batasBarat].some(Boolean)?esc([r.batasUtara||'-',r.batasSelatan||'-',r.batasTimur||'-',r.batasBarat||'-'].join(' / ')):'-'}</td><td>${esc(r.tanggal||'-')}</td>
     <td>${r.lat&&r.lng?`<a target="_blank" rel="noopener" href="${esc(r.linkMaps)}">🌐 Google Maps</a><br><span class="mut">${esc(r.koordinat)}</span>`:'-'}${r.kmzNama?'<br><span class="badge">📍 '+esc(r.kmzNama)+'</span>':''}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">Belum ada data pada filter ini.</td></tr>'}
   </table></div></div>`;
 }
 window.unduhRekap=fmt=>{
   const rows=dataRekap();
-  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps'];
-  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'']);
+  const kepala=['Jenis','Nomor','Nama','NIK',...(publik()?[]:['Alamat']),'Asal Tanah/Keterangan','Desa','Luas (m2)','Batas Utara','Batas Selatan','Batas Timur','Batas Barat','Tanggal','Latitude','Longitude','Koordinat','File KMZ/KML','Link Google Maps'];
+  const isi=rows.map(r=>[r.jenis,r.nomor,r.nama,publik()?maskNIK(r.nik):r.nik,...(publik()?[]:[r.alamat]),r.asalTanah,r.desa,r.luas||'',r.batasUtara||'',r.batasSelatan||'',r.batasTimur||'',r.batasBarat||'',r.tanggal||'',r.lat||'',r.lng||'',r.koordinat||'',r.kmzNama||'',r.linkMaps||'']);
   const tgl=new Date().toISOString().slice(0,10);
   if(fmt==='csv'){
     const csv=[kepala,...isi].map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
@@ -1900,7 +1908,7 @@ perbaruiJamHeader();setInterval(perbaruiJamHeader,1000);
 
 /* ---------- PWA: service worker + tombol install ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230b').catch(()=>{}));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20261230c').catch(()=>{}));
 }
 let promptInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{
